@@ -34,7 +34,7 @@ env:
 jobs:
   # Whether anything beyond documentation changed; the builds skip when not.
   changes:
-    uses: Rawframe-Project/.github/.github/workflows/changes.yml@d8742259cb7ede326cb9aba0b5d25e9ce8149b66 # v0.0.59
+    uses: Rawframe-Project/.github/.github/workflows/changes.yml@d02f104259abbd73f71b287bac35655bdc168cdf # v0.0.60
     permissions:
       pull-requests: read
 
@@ -50,12 +50,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Rawframe-Project/.github/.github/actions/docs-check@d8742259cb7ede326cb9aba0b5d25e9ce8149b66 # v0.0.59
+      - uses: Rawframe-Project/.github/.github/actions/docs-check@d02f104259abbd73f71b287bac35655bdc168cdf # v0.0.60
         with:
           exclude: tools/external
 
   zizmor:
-    uses: Rawframe-Project/.github/.github/workflows/zizmor.yml@d8742259cb7ede326cb9aba0b5d25e9ce8149b66 # v0.0.59
+    uses: Rawframe-Project/.github/.github/workflows/zizmor.yml@d02f104259abbd73f71b287bac35655bdc168cdf # v0.0.60
     permissions:
       contents: read
 
@@ -161,7 +161,7 @@ jobs:
           - { preset: linux-shared }
           - { preset: macos-clang, runner: macos-15 }
           - { preset: windows-clang-cl, runner: windows-2025 }
-    uses: Rawframe-Project/.github/.github/workflows/cpp.yml@d8742259cb7ede326cb9aba0b5d25e9ce8149b66 # v0.0.59
+    uses: Rawframe-Project/.github/.github/workflows/cpp.yml@d02f104259abbd73f71b287bac35655bdc168cdf # v0.0.60
     permissions:
       contents: read
     with:
@@ -550,7 +550,7 @@ jobs:
   prune-caches:
     needs: [build, generated, fuzz]
     if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    uses: Rawframe-Project/.github/.github/workflows/cache-prune.yml@d8742259cb7ede326cb9aba0b5d25e9ce8149b66 # v0.0.59
+    uses: Rawframe-Project/.github/.github/workflows/cache-prune.yml@d02f104259abbd73f71b287bac35655bdc168cdf # v0.0.60
     permissions:
       actions: write
 
