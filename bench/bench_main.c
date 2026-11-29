@@ -27,6 +27,7 @@
 #endif
 
 #include "bench_catalog.h"
+#include "bench_clock.h"
 #include "bench_collation.h"
 #include "bench_dates.h"
 #include "bench_grammar.h"
@@ -44,7 +45,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 // The unit names file, which bench/Local.cmake names from the source
 // tree; relative to the working directory otherwise.
@@ -60,13 +60,6 @@
 
 static volatile int s_sink;
 static mlocDataSet s_data;
-
-static double Seconds(void)
-{
-    struct timespec now;
-    timespec_get(&now, TIME_UTC);
-    return (double)now.tv_sec + (double)now.tv_nsec * 1e-9;
-}
 
 static const char s_supported[] =
     "af,am,ar,az,be,bg,bn,bs,ca,cs,cy,da,de,el,en,en-GB,es,es-419,et,eu,fa,fi,fil,fr,ga,gl,"
@@ -542,12 +535,12 @@ static double Time(const Case* c)
     double best = 1e30;
     for (int run = 0; run < 5; run++)
     {
-        double start = Seconds();
+        double start = BenchSeconds();
         for (long i = 0; i < c->iterations; i++)
         {
             c->body();
         }
-        double ns = (Seconds() - start) * 1e9 / (double)c->iterations;
+        double ns = (BenchSeconds() - start) * 1e9 / (double)c->iterations;
         best = ns < best ? ns : best;
     }
     return best;
