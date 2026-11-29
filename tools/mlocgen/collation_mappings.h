@@ -16,8 +16,9 @@
 //
 // A code point's elements: its mappings with the longest prefix that the
 // code points before it end with, then the longest contraction the code
-// points after it spell, contiguous or not (UTS #10's discontiguous
-// rule, as the runtime's iterator reads the root). Where the prefix has
+// points after it spell, contiguous, then extended by UTS #10's
+// discontiguous rule from the first code point past it (as ICU's
+// iterator and the runtime's read it). Where the prefix has
 // contractions but no mapping of the code point alone and none matches,
 // the next shorter prefix that matches is taken, down to no prefix.
 // Strings are NFD code points; completely ignorable elements are left

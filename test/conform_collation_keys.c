@@ -54,6 +54,10 @@ static bool s_queriesOnly;
 // Code points every tag also reads: letters CLDR's tailorings move,
 // case pairs, marks, digits, spaces and punctuation, other scripts.
 static const uint32_t s_probes[][4] = {
+    // A contraction's discontiguous rule after a code point that matched
+    // no entry itself (bs's d z caron).
+    {'d', 'z', 0x323, 0x30C},
+    {'D', 'Z', 0x323, 0x30C},
     {'a'},
     {'A'},
     {0xE4},
