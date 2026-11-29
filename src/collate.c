@@ -57,7 +57,14 @@ MLOC_NODISCARD static bool FindRoot(const mlocDataSet* data, CollationRoot* root
 }
 
 // A walk along a locale's collation chain for a type, which also finds
-// the chain's first default type.
+// the chain's first default type. The units it visits are kept, up to a
+// bound, so that a later type is looked for in them instead of walking
+// the chain again.
+enum
+{
+    typeWalkUnits = 16
+};
+
 typedef struct TypeWalk
 {
     const char* name;
@@ -68,13 +75,16 @@ typedef struct TypeWalk
     bool hit;
     const char* defaultName;
     size_t defaultLength;
+    // The units visited, in the walk's order; more than the bound are not
+    // kept, and then a later type walks the chain again.
+    DataSpan units[typeWalkUnits];
+    size_t unitCount;
+    bool overflow;
 } TypeWalk;
 
-MLOC_NODISCARD static bool VisitTypes(void* context, DataSpan unit, const DataView* view, int depth)
+// Looks for the walk's type in a unit of types, as a step of the walk.
+MLOC_NODISCARD static bool Visit(TypeWalk* w, DataSpan unit)
 {
-    (void)view;
-    (void)depth;
-    TypeWalk* w = context;
     CollationTypes t = mlocReadCollationTypes(unit);
     if (w->defaultLength == 0 && t.defaultLength > 0)
     {
@@ -86,12 +96,45 @@ MLOC_NODISCARD static bool VisitTypes(void* context, DataSpan unit, const DataVi
     return w->hit;
 }
 
+MLOC_NODISCARD static bool VisitTypes(void* context, DataSpan unit, const DataView* view, int depth)
+{
+    (void)view;
+    (void)depth;
+    TypeWalk* w = context;
+    if (w->unitCount < typeWalkUnits)
+    {
+        w->units[w->unitCount++] = unit;
+    }
+    else
+    {
+        w->overflow = true;
+    }
+    return Visit(w, unit);
+}
+
+// The first walk visits the whole chain unless it finds its type, so a
+// later type, tried only after a miss, is looked for in the units it
+// kept, in its order, which visits what a second walk would.
 MLOC_NODISCARD static bool Walk(const mlocDataSet* data, const mlocLocale* locale, TypeWalk* w,
                                 const char* name, size_t length)
 {
+    bool walked = w->unitCount > 0 || w->overflow;
     w->name = name;
     w->length = length;
     w->hit = false;
+    if (walked && !w->overflow)
+    {
+        for (size_t i = 0; i < w->unitCount; i++)
+        {
+            if (Visit(w, w->units[i]))
+            {
+                break;
+            }
+        }
+        return true;
+    }
+    w->unitCount = 0;
+    w->overflow = false;
     return mlocVisitLocaleUnits(data, mloc_componentCollation, kindCollationTailorings, locale,
                                 VisitTypes, w);
 }
