@@ -381,18 +381,46 @@ static int Identical(NfdText a, NfdText b)
 
 MLOC_NODISCARD static bool InRanges(const CollationRoot* unit, uint32_t c)
 {
-    return unit != nullptr && mlocCollationInUnsafe(unit->unsafe, unit->unsafeCount, c);
+    if (unit == nullptr)
+    {
+        return false;
+    }
+    // Below the marks a unit has few ranges (root's: 4, L and U+00A0), so
+    // a small code point is found by reading them from the first, which
+    // ends at the first range past it; the rest by halving.
+    if (c < 0x300)
+    {
+        for (uint32_t i = 0; i < unit->unsafeCount; i++)
+        {
+            if (c < mlocLoad32(unit->unsafe + (size_t)i * 8))
+            {
+                return false;
+            }
+            if (c <= mlocLoad32(unit->unsafe + (size_t)i * 8 + 4))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    return mlocCollationInUnsafe(unit->unsafe, unit->unsafeCount, c);
 }
 
 bool mlocCollationUnsafeBackward(const CollationRoot* root, const CollationSettings* settings,
                                  uint32_t codePoint)
 {
-    uint32_t d[nfdMaxDecomposition];
+    uint32_t d[nfdMaxDecomposition] = {codePoint};
     uint8_t lead = 0;
     uint8_t trail = 0;
-    (void)mlocNfdDecompose(codePoint, d, &lead, &trail);
-    return lead != 0 || InRanges(root, codePoint) || InRanges(root, d[0]) ||
-           InRanges(settings->tailoring, codePoint) || InRanges(settings->tailoring, d[0]) ||
+    // Below U+00C0 a code point is its own NFD with class 0.
+    if (codePoint >= 0xC0)
+    {
+        (void)mlocNfdDecompose(codePoint, d, &lead, &trail);
+    }
+    bool other = d[0] != codePoint;
+    return lead != 0 || InRanges(root, codePoint) || (other && InRanges(root, d[0])) ||
+           InRanges(settings->tailoring, codePoint) ||
+           (other && InRanges(settings->tailoring, d[0])) ||
            (settings->numeric && muniGetDecimalDigitValue(codePoint) >= 0);
 }
 
