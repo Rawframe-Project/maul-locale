@@ -110,6 +110,22 @@ static void TestTailorings(void)
           "the options over the rules; ru's rules reorder Cyrillic first, under kr");
 }
 
+// bs's d with z caron (dz U+030C) as one letter, after d; z caron alone
+// a letter after z. z with a dot below under its caron (dz U+0323
+// U+030C) is d, then z caron: d's list matches d alone, z a starter
+// after it, so the rule never skips the dot below to reach the digraph;
+// z's list takes the caron past the dot.
+#define DZ_DOT_CARON "dz\xCC\xA3\xCC\x8C"
+#define D_Z_CARON    "d\xC5\xBE"
+
+static void TestDiscontiguous(void)
+{
+    mlocCollatorOptions primary = {.strength = mloc_strengthPrimary};
+    CHECK(Order("bs", &primary, DZ_DOT_CARON, D_Z_CARON) == -1 &&
+              Order("bs", &primary, DZ_DOT_CARON, "dz") == 1,
+          "a discontiguous contraction only extends an entry matched: d z dot caron is d, z caron");
+}
+
 // Thai sara e (U+0E40) before ko kai (U+0E01), and after it.
 #define THAI_E_KO "\xE0\xB9\x80\xE0\xB8\x81"
 #define THAI_KO_E "\xE0\xB8\x81\xE0\xB9\x80"
@@ -591,6 +607,7 @@ int main(void)
     TestOptions();
     TestTailorings();
     TestImportedRules();
+    TestDiscontiguous();
     TestTailoringVersions();
     TestEveryType();
     TestSortKeys();

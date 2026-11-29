@@ -339,11 +339,20 @@ static void Skip(Scan* s, uint8_t k)
     s->skippedMax = k > s->skippedMax ? k : s->skippedMax;
 }
 
-// One step of the scan over the upcoming code point at the index; false
-// when the scan ends.
+// One step of the scan over the upcoming code point at *index, which it
+// moves to the next one to read; false when the scan ends. As ICU4C's
+// nextCE32FromContraction: the match grows over contiguous code points
+// while some entry starts with them; where it fails after code points
+// that matched no entry themselves, the scan goes back to the first of
+// those, past the longest entry matched, and only a mark there starts
+// the discontiguous rule (UTS #10 S2.1.1 processes the non-starters
+// right after a match). Past a skipped mark, a code point extends the
+// match only when the match and it are an entry (S2.1.2), the class
+// last skipped below its own.
 MLOC_NODISCARD static bool Step(CollationIterator* it, const CollationRoot* r, uint32_t number,
-                                Scan* s, uint32_t i)
+                                Scan* s, uint32_t* index)
 {
+    uint32_t i = *index;
     uint32_t c = 0;
     uint8_t k = 0;
     uint32_t at = 0;
@@ -362,6 +371,7 @@ MLOC_NODISCARD static bool Step(CollationIterator* it, const CollationRoot* r, u
         s->stop = at;
         return false;
     }
+    *index = i + 1;
     if (k != 0 && k <= s->skipped)
     {
         // Blocked by a skipped mark of the same class.
@@ -375,24 +385,37 @@ MLOC_NODISCARD static bool Step(CollationIterator* it, const CollationRoot* r, u
     g->from[g->length++] = i;
     bool exact = false;
     uint32_t entry = 0;
-    if (!Lookup(r, number, g, &exact, &entry))
-    {
-        g->length--;
-        if (k == 0)
-        {
-            s->stop = at;
-            return false;
-        }
-        s->skipped = k;
-        Skip(s, k);
-        return true;
-    }
+    bool starts = Lookup(r, number, g, &exact, &entry);
     if (exact)
     {
         s->best = *g;
         s->best.end = EndOf(it, &s->ahead, i);
         s->ce32 = entry;
+        return true;
     }
+    g->length--;
+    if (starts && s->skipped == 0)
+    {
+        // A contiguous code point some longer entry starts with.
+        g->length++;
+        return true;
+    }
+    if (s->skipped == 0 && g->length > s->best.length)
+    {
+        // Back to the first code point past the longest entry matched.
+        uint32_t first = s->best.length;
+        k = g->classes[first];
+        at = g->at[first];
+        *index = g->from[first] + 1;
+        g->length = first;
+    }
+    if (k == 0)
+    {
+        s->stop = at;
+        return false;
+    }
+    s->skipped = k;
+    Skip(s, k);
     return true;
 }
 
@@ -403,9 +426,8 @@ static uint32_t MatchContraction(CollationIterator* it, const CollationRoot* r, 
               .ahead = {.started = false, .limited = false},
               .ce32 = mlocCollationContext(r, mlocCollationListStart(r, number))};
     uint32_t i = 0;
-    while (s.grown.length < collationMaxContext && Step(it, r, number, &s, i))
+    while (s.grown.length < collationMaxContext && Step(it, r, number, &s, &i))
     {
-        i++;
     }
     if (s.stop != 0 && s.skipped != 0)
     {

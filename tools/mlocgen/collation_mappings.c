@@ -506,6 +506,12 @@ static const CollationCandidate* Contraction(const CollationCandidate* list, siz
     uint8_t skipped = 0;
     for (uint32_t i = 0; length < collationMaxContext && i < r->restCount; i++)
     {
+        // As ICU's nextCE32FromContraction: contiguous code points grow
+        // the match while some entry starts with them; where it fails, the
+        // scan goes back past the longest entry matched, and only a mark
+        // there starts skipping. Past a skipped mark, only an entry
+        // extends the match (UTS #10 S2.1.2), a starter ends it, and a
+        // mark blocked by the class last skipped is skipped too.
         uint8_t k = r->classes[i];
         if (k == 0 && skipped != 0)
         {
@@ -518,22 +524,34 @@ static const CollationCandidate* Contraction(const CollationCandidate* list, siz
         grown[length] = r->rest[i];
         from[length++] = i;
         const CollationCandidate* exact = nullptr;
-        if (!Starts(list, count, in, prefixLength, grown, length, &exact))
-        {
-            length--;
-            if (k == 0)
-            {
-                break;
-            }
-            skipped = k;
-            continue;
-        }
+        bool starts = Starts(list, count, in, prefixLength, grown, length, &exact);
         if (exact != nullptr)
         {
             best = exact;
             bestLength = length;
             memcpy(bestFrom, from, length * sizeof *from);
+            continue;
         }
+        length--;
+        if (starts && skipped == 0)
+        {
+            // A contiguous code point some longer entry starts with.
+            length++;
+            continue;
+        }
+        if (skipped == 0 && length > bestLength)
+        {
+            // Back to the first code point past the longest entry matched
+            // (ICU's sinceMatch > 1).
+            i = from[bestLength];
+            k = r->classes[i];
+            length = bestLength;
+        }
+        if (k == 0)
+        {
+            break;
+        }
+        skipped = k;
     }
     // Given in their order, then taken from the back.
     for (uint32_t j = 0; j < bestLength; j++)

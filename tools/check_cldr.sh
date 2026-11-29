@@ -48,7 +48,7 @@ step "every type's fast Latin table built, written and read back"
 
 step "tailored locales' sort keys, as ICU4C 79's where its data has them"
 "$build/conform_collation_builder" "$uca/FractionalUCA.txt" --queries "$common"/collation/*.xml |
-    "$build/conform_collation_keys" $gen/collation.mloc --expect 5191759b1ca1b666
+    "$build/conform_collation_keys" $gen/collation.mloc --expect 21a223ddb1ac3c96
 
 step "every collation rule string parsed"
 "$build/conform_collation_rules" "$common"/collation/*.xml

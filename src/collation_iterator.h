@@ -9,10 +9,12 @@
 // - a prefix list is matched against the code points before, longest
 //   entry first, from a history of the last eight;
 // - a contraction list takes the longest entry the code points after
-//   spell, then UTS #10's discontiguous rule: a mark not blocked by a
-//   skipped mark of an equal or higher class, nor by a starter, extends
-//   the match. The marks matched are taken out; the skipped ones follow.
-//   The rule looks at most collationLookahead code points ahead.
+//   spell, then UTS #10's discontiguous rule from the first code point
+//   past that entry, if it is a mark: a mark not blocked by a skipped mark
+//   of an equal or higher class, nor by a starter, extends the match when
+//   the match and it are an entry. The marks matched are taken out; the
+//   skipped ones follow. The rule looks at most collationLookahead code
+//   points ahead.
 // Hangul syllables reach the trie as jamo, which NFD gives. With a
 // tailoring, a code point is read from it first and from the root where it
 // gives the fallback word; the lists and expansions are read from the unit
