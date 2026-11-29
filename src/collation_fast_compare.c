@@ -17,8 +17,6 @@ enum
     commonSecPlusOffset = fastCommonSec + fastSecOffset,
     commonTerPlusOffset = fastCommonTer + fastTerOffset,
     caseAndTertiaryMask = fastCaseMask | fastTertiaryMask,
-    // A text's two-byte lead bytes in the table: U+0080 to U+017F.
-    latinMaxUtf8Lead = 0xC5,
 };
 
 static const uint32_t twoShortPrimariesMask =
@@ -85,7 +83,8 @@ static int32_t ReadUtf8(const Side* x, size_t* next)
     {
         return (int32_t)c;
     }
-    if (c >= 0xC2 && c <= latinMaxUtf8Lead && i != x->length && x->s[i] >= 0x80 && x->s[i] <= 0xBF)
+    if (c >= 0xC2 && c <= fastLatinMaxUtf8Lead && i != x->length && x->s[i] >= 0x80 &&
+        x->s[i] <= 0xBF)
     {
         *next = i + 1;
         return (int32_t)(((c - 0xC2) << 6) + x->s[i]);

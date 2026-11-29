@@ -12,6 +12,7 @@
 #define MLOC_SRC_COLLATION_FAST_COMPARE_H
 
 #include "collation_compare.h"
+#include "collation_fast_latin.h"
 #include "collation_tables.h"
 
 #include <stddef.h>
@@ -21,6 +22,8 @@ enum
 {
     // The compare's answer when the general one must decide.
     fastLatinBail = -2,
+    // The last UTF-8 lead byte of the table's characters to U+017F.
+    fastLatinMaxUtf8Lead = 0xC5,
 };
 
 // The settings as the fast compare reads them (ICU4C's getOptions).
@@ -59,6 +62,24 @@ typedef struct FastLatinOptions
 MLOC_NODISCARD bool mlocFastLatinOptions(const CollationRoot* root,
                                          const CollationSettings* settings, const uint8_t* table,
                                          uint32_t count, FastLatinOptions* out);
+
+// Whether the fast compare is worth trying on a text, as ICU4C's
+// compareUTF8 decides: it is empty or starts with a byte up to the
+// table's last two-byte lead (U+017F). One that starts otherwise is read
+// by the general compare alone; the fast one would mostly bail out on
+// it, and where it would not (General Punctuation, U+FFFE and U+FFFF)
+// both answer alike.
+MLOC_NODISCARD static inline bool mlocFastLatinMayHold(const uint8_t* text, size_t length)
+{
+    return length == 0 || text[0] <= fastLatinMaxUtf8Lead;
+}
+
+// mlocFastLatinMayHold for UTF-16, as ICU4C's compareUTF16 decides: up
+// to U+017F.
+MLOC_NODISCARD static inline bool mlocFastLatinMayHoldUtf16(const uint16_t* text, size_t length)
+{
+    return length == 0 || text[0] <= fastLatinMax;
+}
 
 // -1, 0 or 1 as a sorts before, with or after b up to the quaternary
 // level, or fastLatinBail.
