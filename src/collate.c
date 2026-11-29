@@ -478,6 +478,13 @@ mlocResult mlocCollator_Compare(const mlocCollator* collator, const char* a, siz
     {
         return mloc_errorInvalid;
     }
+    // The same bytes are the same text at every level: equal at once, as
+    // ICU4C's compare answers when its identical prefix is both texts.
+    if (aLength == bLength && (aLength == 0 || memcmp(a, b, aLength) == 0))
+    {
+        *orderOut = 0;
+        return mloc_success;
+    }
     NfdText x = mlocNfdUtf8((const uint8_t*)(a != nullptr ? a : ""), aLength);
     NfdText y = mlocNfdUtf8((const uint8_t*)(b != nullptr ? b : ""), bLength);
     // The identical prefix skipped before both compares, as ICU4C's compare
@@ -520,6 +527,11 @@ mlocResult mlocCollator_CompareUtf16(const mlocCollator* collator, const uint16_
         !mlocReadCollatorHead(collator, &c))
     {
         return mloc_errorInvalid;
+    }
+    if (aLength == bLength && (aLength == 0 || memcmp(a, b, aLength * sizeof(*a)) == 0))
+    {
+        *orderOut = 0;
+        return mloc_success;
     }
     static const uint16_t none[1] = {0};
     NfdText x = mlocNfdUtf16(a != nullptr ? a : none, aLength);
