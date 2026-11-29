@@ -491,7 +491,8 @@ mlocResult mlocCollator_Compare(const mlocCollator* collator, const char* a, siz
         return mloc_errorInvalid;
     }
     int order = fastLatinBail;
-    if (c.fastLatin != 0)
+    if (c.fastLatin != 0 && mlocFastLatinMayHold(x.bytes + p, aLength - p) &&
+        mlocFastLatinMayHold(y.bytes + p, bLength - p))
     {
         if (!mlocReadCollatorFast(collator, &c))
         {
@@ -531,7 +532,8 @@ mlocResult mlocCollator_CompareUtf16(const mlocCollator* collator, const uint16_
         return mloc_errorInvalid;
     }
     int order = fastLatinBail;
-    if (c.fastLatin != 0)
+    if (c.fastLatin != 0 && mlocFastLatinMayHoldUtf16(x.units + p, aLength - p) &&
+        mlocFastLatinMayHoldUtf16(y.units + p, bLength - p))
     {
         if (!mlocReadCollatorFast(collator, &c))
         {
