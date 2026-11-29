@@ -362,6 +362,42 @@ static void TestQuick(void)
           "each syllable's first jamo at its start, the second at its end");
 }
 
+// The stream takes U+3400 to U+9FFF as plain without asking Maul Unicode:
+// each has class 0 and no decomposition. Han text with marks and the
+// edges of the two- and three-byte UTF-8 it reads itself (overlong forms,
+// surrogates, cut sequences) give Maul Unicode's NFD.
+static void TestHanAndUtf8(void)
+{
+    bool plain = true;
+    for (uint32_t c = 0x3400; c < 0xA000 && plain; c++)
+    {
+        uint32_t d[4] = {0};
+        size_t n = 0;
+        plain = muniGetCombiningClass(c) == 0 &&
+                muniGetDecomposition(c, muni_nfd, d, 4, &n) == muni_success && n == 1 && d[0] == c;
+    }
+    CHECK(plain, "U+3400 to U+9FFF have class 0 and no canonical decomposition");
+    static const char* const s_texts[] = {
+        "ä¸ÌÌ£ä¸ª", // U+4E00, two marks, U+4E2A
+        "ãé¿¿ê",   // U+3400, U+9FFF, U+A000
+        "àà í ",   // overlong, U+0800, a surrogate
+        "Á¿Âß¿ä¸",     // overlong, U+0080, U+07FF, cut
+        "ä¸ï¿¿ð", // stray continuation, U+FFFF, cut
+    };
+    bool same = true;
+    for (size_t i = 0; i < sizeof(s_texts) / sizeof(s_texts[0]) && same; i++)
+    {
+        uint32_t got[32];
+        uint32_t want[32];
+        size_t wanted = 0;
+        size_t length = strlen(s_texts[i]);
+        size_t n = Stream(s_texts[i], length, got);
+        same = Oracle(s_texts[i], length, want, &wanted) && n == wanted &&
+               memcmp(got, want, n * sizeof(*got)) == 0;
+    }
+    CHECK(same, "Han text with marks and UTF-8's edges give Maul Unicode's NFD");
+}
+
 // A run's marks are counted before they are read, to tell whether they
 // fit the window. 2^32 marks (4 GiB of UTF-16) would wrap a count kept
 // whole and read as a few that fit, so the count stops growing once past
@@ -384,6 +420,7 @@ int main(int argc, char** argv)
 {
     TestMarkCount();
     TestQuick();
+    TestHanAndUtf8();
     TestRandom();
     TestLongRuns();
     if (argc > 1)

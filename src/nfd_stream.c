@@ -33,6 +33,39 @@ static uint32_t DecodeUtf16(const uint16_t* units, size_t length, size_t at, siz
     return 0xFFFD;
 }
 
+// A UTF-8 code point and its size, at least one byte left: U+FFFD for
+// each maximal ill-formed subpart. Well-formed sequences of up to three
+// bytes are read here and the rest by maul-unicode, which also sizes an
+// ill-formed one: Chinese and Korean text is three-byte code points, and
+// the call was most of reading one.
+static inline uint32_t DecodeUtf8(const uint8_t* b, size_t left, size_t* sizeOut)
+{
+    if (b[0] < 0x80)
+    {
+        *sizeOut = 1;
+        return b[0];
+    }
+    if (b[0] - 0xC2u < 0x1E && left >= 2 && (b[1] & 0xC0) == 0x80)
+    {
+        *sizeOut = 2;
+        return (uint32_t)(b[0] & 0x1F) << 6 | (b[1] & 0x3F);
+    }
+    if ((b[0] & 0xF0) == 0xE0 && left >= 3 && (b[1] & 0xC0) == 0x80 && (b[2] & 0xC0) == 0x80)
+    {
+        uint32_t c = (uint32_t)(b[0] & 0x0F) << 12 | (uint32_t)(b[1] & 0x3F) << 6 | (b[2] & 0x3F);
+        // Not overlong and not a surrogate.
+        if (c >= 0x800 && c - 0xD800 >= 0x800)
+        {
+            *sizeOut = 3;
+            return c;
+        }
+    }
+    uint32_t codePoint = 0xFFFD;
+    *sizeOut = 1;
+    (void)muniDecodeUtf8((const char*)b, left, &codePoint, sizeOut);
+    return codePoint;
+}
+
 uint32_t mlocNfdDecodeAt(NfdText text, size_t at, size_t* sizeOut)
 {
     MLOC_ASSERT(at < text.length);
@@ -40,21 +73,17 @@ uint32_t mlocNfdDecodeAt(NfdText text, size_t at, size_t* sizeOut)
     {
         return DecodeUtf16(text.units, text.length, at, sizeOut);
     }
-    if (text.bytes[at] < 0x80)
-    {
-        *sizeOut = 1;
-        return text.bytes[at];
-    }
-    uint32_t codePoint = 0xFFFD;
-    *sizeOut = 1;
-    // An ill-formed sequence gives U+FFFD and its maximal subpart's size.
-    (void)muniDecodeUtf8((const char*)text.bytes + at, text.length - at, &codePoint, sizeOut);
-    return codePoint;
+    return DecodeUtf8(text.bytes + at, text.length - at, sizeOut);
 }
 
-static uint32_t Decode(const NfdStream* s, size_t at, size_t* sizeOut)
+static inline uint32_t Decode(const NfdStream* s, size_t at, size_t* sizeOut)
 {
-    return mlocNfdDecodeAt((NfdText){s->text, s->units, s->length}, at, sizeOut);
+    MLOC_ASSERT(at < s->length);
+    if (s->units != nullptr)
+    {
+        return DecodeUtf16(s->units, s->length, at, sizeOut);
+    }
+    return DecodeUtf8(s->text + at, s->length - at, sizeOut);
 }
 
 // The full canonical decomposition.
@@ -120,14 +149,14 @@ void mlocNfdStartText(NfdStream* s, NfdText text)
     s->count = 0;
     s->next = 0;
     s->longRun = false;
+    s->aheadAt = SIZE_MAX;
 }
 
-// Whether the code point at the byte is a mark whose decomposition holds
-// no starter, its decomposition and size given.
-MLOC_NODISCARD static bool Mark(const NfdStream* s, size_t at, uint32_t* d, uint32_t* n,
-                                size_t* size)
+// Whether a code point is a mark whose decomposition holds no starter,
+// its decomposition given.
+MLOC_NODISCARD static bool MarkOf(uint32_t codePoint, uint32_t* d, uint32_t* n)
 {
-    *n = Decompose(Decode(s, at, size), d);
+    *n = Decompose(codePoint, d);
     for (uint32_t i = 0; i < *n; i++)
     {
         if (Class(d[i]) == 0)
@@ -136,6 +165,13 @@ MLOC_NODISCARD static bool Mark(const NfdStream* s, size_t at, uint32_t* d, uint
         }
     }
     return true;
+}
+
+// MarkOf for the code point at the byte, its size given.
+MLOC_NODISCARD static bool Mark(const NfdStream* s, size_t at, uint32_t* d, uint32_t* n,
+                                size_t* size)
+{
+    return MarkOf(Decode(s, at, size), d, n);
 }
 
 static void Put(NfdStream* s, uint32_t codePoint, uint8_t ccc, size_t from)
@@ -327,22 +363,28 @@ static void Place(NfdStream* s, Sources* q, uint32_t normalized)
     }
 }
 
+enum
+{
+    hangulFirst = 0xAC00,
+    hangulCount = 11172,
+    // CJK Unified Ideographs Extension A, Yijing Hexagram Symbols and CJK
+    // Unified Ideographs: every code point assigned, none with a
+    // decomposition or a nonzero class, which Unicode's stability policy
+    // keeps so (test_nfd_stream checks it against maul-unicode).
+    hanFirst = 0x3400,
+    hanEnd = 0xA000,
+};
+
 // Whether a code point is its own NFD with class 0.
 MLOC_NODISCARD static bool Plain(uint32_t codePoint)
 {
     uint32_t first = 0;
     uint32_t second = 0;
     size_t pieces = 0;
-    return codePoint < nfdPlain ||
+    return codePoint < nfdPlain || codePoint - hanFirst < hanEnd - hanFirst ||
            (muniGetCombiningClass(codePoint) == 0 &&
             muniDecomposePair(codePoint, &first, &second, &pieces) == muni_success && pieces == 0);
 }
-
-enum
-{
-    hangulFirst = 0xAC00,
-    hangulCount = 11172,
-};
 
 // A segment of one code point that is its own NFD with class 0, or of a
 // Hangul syllable (its jamo, arithmetically), with no mark after it: the
@@ -352,19 +394,45 @@ enum
 MLOC_NODISCARD static bool FillQuick(NfdStream* s)
 {
     size_t size = 0;
-    uint32_t c = Decode(s, s->at, &size);
-    uint32_t syllable = c - hangulFirst;
-    if (syllable >= hangulCount && !Plain(c))
+    uint32_t c = 0;
+    uint32_t syllable = 0;
+    if (s->aheadAt == s->at)
     {
-        return false;
+        // Read and found plain when the last fill looked past its own.
+        c = s->ahead;
+        size = s->aheadSize;
+        syllable = hangulCount;
+    }
+    else
+    {
+        c = Decode(s, s->at, &size);
+        syllable = c - hangulFirst;
+        if (syllable >= hangulCount && !Plain(c))
+        {
+            return false;
+        }
     }
     size_t end = s->at + size;
-    uint32_t d[nfdMaxDecomposition];
-    uint32_t k = 0;
-    size_t nextSize = 0;
-    if (end < s->length && Mark(s, end, d, &k, &nextSize))
+    if (end < s->length)
     {
-        return false;
+        // The code point after: no mark when it is plain, which the next
+        // fill then takes as read, or a Hangul syllable (it starts with a
+        // leading jamo); else its decomposition tells.
+        size_t nextSize = 0;
+        uint32_t next = Decode(s, end, &nextSize);
+        uint32_t d[nfdMaxDecomposition];
+        uint32_t k = 0;
+        bool nextSyllable = next - hangulFirst < hangulCount;
+        if (!nextSyllable && Plain(next))
+        {
+            s->aheadAt = end;
+            s->ahead = next;
+            s->aheadSize = (uint8_t)nextSize;
+        }
+        else if (!nextSyllable && MarkOf(next, d, &k))
+        {
+            return false;
+        }
     }
     if (syllable >= hangulCount)
     {

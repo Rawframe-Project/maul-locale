@@ -85,6 +85,12 @@ typedef struct NfdStream
     size_t runAt;
     // The next of the decomposition at runAt.
     uint32_t runSub;
+    // A code point read ahead and found its own NFD with class 0, at
+    // aheadAt (SIZE_MAX for none), so that the next fill does not read it
+    // again.
+    size_t aheadAt;
+    uint32_t ahead;
+    uint8_t aheadSize;
 } NfdStream;
 
 void mlocNfdStartText(NfdStream* s, NfdText text);
