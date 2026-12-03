@@ -21,8 +21,10 @@
 // iterator and the runtime's read it). Where the prefix has
 // contractions but no mapping of the code point alone and none matches,
 // the next shorter prefix that matches is taken, down to no prefix.
-// Strings are NFD code points; completely ignorable elements are left
-// out.
+// Strings are FCD: NFD code points, or composites where the canonical
+// closure maps them. A code point's first and last combining classes
+// stand in the discontiguous rule for its one class, as ICU's FCD16
+// values do; completely ignorable elements are left out.
 
 #ifndef MLOCGEN_COLLATION_MAPPINGS_H
 #define MLOCGEN_COLLATION_MAPPINGS_H

@@ -27,7 +27,10 @@ uint8_t* CollationHanUnit(const RootTable* table, size_t* sizeOut);
 // last step of its bytes.
 void CollationSeal(uint8_t* unit, size_t size, uint32_t at);
 
-// Whether the builder leaves a mapping starting with this code point out.
+// Whether the builder leaves a mapping starting with this code point out:
+// a Hangul syllable, which the runtime splits into jamo, or a surrogate.
+// Every other composite keeps its mapping, the canonical closure that
+// lets text in FCD be read as it is.
 bool CollationLeftOut(uint32_t codePoint);
 
 // A script start's sample as the runtime reads it, in NFD: a Hangul

@@ -159,35 +159,60 @@ static void TestElements(void)
     }
 }
 
-// The code points a unit's trie maps.
-static uint32_t Mapped(const Built* b)
+// The code points a unit's trie maps; *ownOut those that are no
+// composite (the closure maps a composite wherever the root's elements of
+// it differ from those its NFD gets, and this test's root maps none).
+static uint32_t Mapped(const Built* b, uint32_t* ownOut)
 {
-    uint32_t mapped = 0;
-    for (uint32_t c = 0; c <= 0x10FFFF; c++)
+    CollationClosure closure;
+    bool* composite = calloc(0x110000, sizeof(bool));
+    bool closed = composite != nullptr && CollationClosureInit(&closure) != 0;
+    for (size_t k = 0; closed && k < closure.count; k++)
     {
-        mapped += mlocTrieValue(&b->unit.view.trie, c) != collationFallbackCe32;
+        composite[closure.composites[k].codePoint] = true;
     }
+    uint32_t mapped = 0;
+    uint32_t own = 0;
+    for (uint32_t c = 0; closed && c <= 0x10FFFF; c++)
+    {
+        bool is = mlocTrieValue(&b->unit.view.trie, c) != collationFallbackCe32;
+        mapped += is;
+        own += is && !composite[c];
+    }
+    if (closed)
+    {
+        CollationClosureFree(&closure);
+    }
+    free(composite);
+    *ownOut = closed ? own : UINT32_MAX;
     return mapped;
 }
 
 static void TestMapped(void)
 {
+    // A tailored letter's composites take its elements too (the closure):
+    // x with a dot above and with a diaeresis.
     Built b;
+    uint32_t own = 0;
     bool ok = Build("&a<xc &a<b|x &d<b|xd &a<cb|xd", &b);
-    CHECK(ok && Mapped(&b) == 1 && b.unit.mappedCount == 1,
-          "the code points mapped: x alone, its contractions and prefixes in lists");
+    CHECK(ok && Mapped(&b, &own) == b.unit.mappedCount && own == 1 &&
+              mlocTrieValue(&b.unit.view.trie, 0x1E8B) != collationFallbackCe32 &&
+              mlocTrieValue(&b.unit.view.trie, 0x1E8D) != collationFallbackCe32,
+          "the code points mapped: x alone and its composites, its contractions and prefixes in "
+          "lists");
     if (ok)
     {
         Free(&b);
     }
     ok = Build("&a<x<y<z<w", &b);
-    CHECK(ok && Mapped(&b) == 4 && b.unit.mappedCount == 4, "four code points mapped");
+    CHECK(ok && Mapped(&b, &own) == b.unit.mappedCount && own == 4,
+          "four code points mapped, and composites");
     if (ok)
     {
         Free(&b);
     }
     ok = Build("[reorder Grek][caseFirst upper]", &b);
-    CHECK(ok && Mapped(&b) == 0 && b.unit.mappedCount == 0, "settings alone map none");
+    CHECK(ok && Mapped(&b, &own) == 0 && b.unit.mappedCount == 0, "settings alone map none");
     if (ok)
     {
         Free(&b);

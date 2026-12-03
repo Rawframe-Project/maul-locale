@@ -126,9 +126,27 @@ static void TestTailoring(void)
         unit = ok ? CollationUnsafeAppend(unit, &size, &t.view) : unit;
         ok = ok && mlocReadCollationTailoring((DataSpan){unit, (uint32_t)size}, &t);
     }
-    static const uint32_t want[] = {0x67, 0x68, 0x78, 0x78, 0x301, 0x301};
-    CHECK(ok && RangesAre(&t.view, want, 3), "a tailoring's own contractions, its prefix left out: "
-                                             "each code point after the first, a mark among them");
+    // g, h, x and U+0301, and the composites the closure joins into the
+    // contractions ending in them (c h circumflex, f g acute, d x U+0341).
+    static const uint32_t ends[] = {'g', 'h', 0x301};
+    bool same = ok;
+    for (uint32_t c = 0; same && c <= 0x10FFFF; c++)
+    {
+        size_t first = 0;
+        bool composite = false;
+        for (size_t e = 0; e < sizeof(ends) / sizeof(ends[0]); e++)
+        {
+            size_t count = CollationClosureStarting(&b.closure, ends[e], &first);
+            for (size_t i = first; i < first + count; i++)
+            {
+                composite = composite || b.closure.composites[i].codePoint == c;
+            }
+        }
+        bool want = c == 'g' || c == 'h' || c == 'x' || c == 0x301 || composite;
+        same = mlocCollationInUnsafe(t.view.unsafe, t.view.unsafeCount, c) == want;
+    }
+    CHECK(same, "a tailoring's own contractions, its prefix left out: each code point after the "
+                "first, a mark among them, and the composites ending them");
     CollationBuilderFree(&b);
     CollationRulesFree(&parsed);
     free(unit);

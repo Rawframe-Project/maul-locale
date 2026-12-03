@@ -249,10 +249,13 @@ static void TestUnit(void)
               mlocCe32Element(face) == 0x0D4C5C0005000500ULL && !mlocCe32IsSpecial(combining) &&
               mlocCe32Element(combining) == 0x000000008A000500ULL,
           "simple CE32s for one-byte weights, a long primary for three bytes");
-    CHECK(ok && mlocTrieValue(&r.trie, 0xE0) == collationImplicitCe32 &&
+    uint32_t grave = ok ? mlocTrieValue(&r.trie, 0xE0) : 0;
+    CHECK(ok && mlocCe32IsSpecial(grave) && mlocCe32Tag(grave) == collationTagExpansion32 &&
+              mlocCe32Length(grave) == 2 &&
               mlocTrieValue(&r.trie, 0xAC00) == collationImplicitCe32 &&
               mlocTrieValue(&r.trie, 0x378) == collationImplicitCe32,
-          "a decomposable code point and a Hangul syllable left out, an unassigned one implicit");
+          "a decomposable code point kept, its two elements an expansion; a Hangul syllable left "
+          "out, an unassigned one implicit");
     uint32_t han = ok ? mlocTrieValue(&r.trie, 0x3400) : 0;
     CHECK(ok && mlocCe32Tag(han) == collationTagOffset &&
               mlocCollationOffsetElement(mlocCollationCe(&r, mlocCe32Index(han)), 0x3400) ==
@@ -669,10 +672,10 @@ static void TestUnitShapes(void)
 
 static void TestLeftOut(void)
 {
-    static const uint32_t out[] = {0xAC00, 0xD7A3, 0xD800,  0xDFFF, 0xC0,
-                                   0x100,  0x1E00, 0x1D15E, 0x2F800};
-    static const uint32_t kept[] = {0x41,   0x7F,   0x80,    0x180,   0xD7A4,
-                                    0xE000, 0x1E9C, 0x1D15D, 0x20000, 0x10FFFF};
+    static const uint32_t out[] = {0xAC00, 0xD7A3, 0xD800, 0xDFFF};
+    static const uint32_t kept[] = {0x41,   0x7F,    0x80,    0x180,   0xD7A4, 0xE000,
+                                    0x1E9C, 0x1D15D, 0x20000, 0xABFF,  0xC0,   0x100,
+                                    0x1E00, 0x1D15E, 0x2F800, 0x10FFFF};
     bool ok = true;
     for (size_t i = 0; i < sizeof(out) / sizeof(out[0]); i++)
     {
@@ -682,8 +685,8 @@ static void TestLeftOut(void)
     {
         ok = ok && !CollationLeftOut(kept[i]);
     }
-    CHECK(ok, "Hangul syllables, surrogates and decomposable code points of two, three and four "
-              "UTF-8 bytes left out; the code points around them kept");
+    CHECK(ok, "Hangul syllables and surrogates left out; decomposable code points of two, three "
+              "and four UTF-8 bytes and the code points around them kept");
 }
 
 static void TestScripts(void)

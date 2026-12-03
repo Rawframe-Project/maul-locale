@@ -43,7 +43,7 @@ step "every tailoring's unit read through the runtime iterator"
     test/collation/crafted.xml
 
 step "every type's fast Latin table built, written and read back"
-"$build/conform_collation_fast_builder" "$uca/FractionalUCA.txt" --expect edb9afb552346149 \
+"$build/conform_collation_fast_builder" "$uca/FractionalUCA.txt" --expect b20d15b4714d57bc \
     "$common"/collation/*.xml test/collation/crafted.xml
 
 step "tailored locales' sort keys, as ICU4C 79's where its data has them"

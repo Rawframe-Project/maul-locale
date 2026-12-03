@@ -9,15 +9,22 @@
 // the oracle writes ICU4C's. --units writes each built tailoring as a
 // unit, reads it back and checks its count of mapped code points and that
 // the runtime's iterator over the root and it gives the builder's elements
-// for those strings and 2,000 random ones of its mappings and marks. Alone
-// it prints how many types built and a hash of the answers (a refusal
+// for those strings and 2,000 random ones of its mappings and marks. It
+// also checks the canonical closure: through the builder, each composite
+// has the elements of its NFD (but where those are more than an
+// expansion holds, which ICU leaves out too). The mappings' strings and
+// the random strings in FCD are counted where theirs differ: ICU's
+// closure leaves those too, a string a composite ending a contraction
+// makes being mapped when its rule is added, before a later rule changes
+// what its NFD gives. --open is --units printing each of them. Alone it
+// prints how many types built and a hash of the answers (a refusal
 // counted too), failing on a refusal; with --expect it fails unless the
 // hash is the given one, which CI checks on the pinned release (the
 // answers ICU4C 79 gives, but for Han's root order in the unihan types and
 // the quaternary bits its iterator drops).
 //
 // usage: conform_collation_builder <FractionalUCA.txt>
-//            [--queries | --answers | --units | --expect HASH]
+//            [--queries | --answers | --units | --open | --expect HASH]
 //            common/collation/*.xml
 
 // mlocgen_core defines _CRT_SECURE_NO_WARNINGS for Windows' fopen.
@@ -162,6 +169,19 @@ static CollationHan s_han;
 static uint8_t* s_hanUnit;
 static size_t s_checked;
 static size_t s_differ;
+// FCD strings checked and not closed, by kind: composites, mappings'
+// strings, random strings.
+enum
+{
+    closedComposite,
+    closedMapping,
+    closedRandom,
+    closedKinds,
+};
+static size_t s_closed[closedKinds];
+static size_t s_open[closedKinds];
+static size_t s_shown;
+static bool s_showOpen;
 static size_t s_unreadable;
 static uint32_t s_seed = 1;
 
@@ -236,6 +256,66 @@ static void Check(const CollationType* t, CollationMappings* m, const CollationT
     }
 }
 
+// Whether a text is FCD: its code points' NFDs, joined, are its NFD,
+// given.
+static bool IsFcd(const uint32_t* text, size_t length, const uint32_t* nfd, size_t n)
+{
+    size_t at = 0;
+    for (size_t i = 0; i < length; i++)
+    {
+        uint32_t piece[maxQuery];
+        size_t k = Nfd(&text[i], 1, piece);
+        if (k == 0 || at + k > n || memcmp(piece, nfd + at, k * sizeof *piece) != 0)
+        {
+            return false;
+        }
+        at += k;
+    }
+    return at == n;
+}
+
+// A text in FCD against its NFD through the builder, after a prefix
+// (prefix[0, start)); a difference counted and shown.
+static void CheckClosed(const CollationType* t, CollationMappings* m, int kind,
+                        const uint32_t* text, size_t length, size_t start, const uint32_t* nfd,
+                        size_t n, size_t nfdStart)
+{
+    uint64_t ours[collationMaxExpansion];
+    uint64_t theirs[collationMaxExpansion];
+    uint32_t mine = CollationMappingsElements(m, text, (uint32_t)length, (uint32_t)start, ours, 0);
+    uint32_t count = CollationMappingsElements(m, nfd, (uint32_t)n, (uint32_t)nfdStart, theirs, 0);
+    if (count > collationMaxExpansion)
+    {
+        return;
+    }
+    s_closed[kind]++;
+    if (mine != count || memcmp(ours, theirs, count * sizeof *ours) != 0)
+    {
+        s_open[kind]++;
+        if (s_showOpen || (kind == closedComposite && s_shown++ < 10))
+        {
+            printf("  %s %s: not closed:", t->file, t->type);
+            for (size_t i = 0; i < length; i++)
+            {
+                printf(" %04X", text[i]);
+            }
+            printf(" (%u elements against its NFD's %u)\n", mine, count);
+        }
+    }
+}
+
+// A text in FCD, if it is one, against its NFD.
+static void CheckFcd(const CollationType* t, CollationMappings* m, const uint32_t* text,
+                     size_t length)
+{
+    uint32_t nfd[maxQuery];
+    size_t n = Nfd(text, length, nfd);
+    if (n != 0 && IsFcd(text, length, nfd, n))
+    {
+        CheckClosed(t, m, closedRandom, text, length, 0, nfd, n, 0);
+    }
+}
+
 static uint32_t Random(uint32_t below)
 {
     s_seed = s_seed * 1103515245U + 12345U;
@@ -274,6 +354,45 @@ static void RandomChecks(const CollationType* t, CollationMappings* m,
         {
             Check(t, m, unit, nfd, n);
         }
+        CheckFcd(t, m, text, length);
+    }
+}
+
+// The closure: each composite, and each mapping's prefix and string
+// where they are FCD, against their NFD.
+static void ClosureChecks(const CollationType* t, CollationBuilder* b)
+{
+    CollationMappings* m = &b->mappings;
+    for (size_t i = 0; i < b->closure.count; i++)
+    {
+        const CollationComposite* k = &b->closure.composites[i];
+        CheckClosed(t, m, closedComposite, &k->codePoint, 1, 0, k->nfd, k->length, 0);
+    }
+    for (size_t i = 0; i < m->count; i++)
+    {
+        const CollationMapping* x = &m->mappings[i];
+        uint32_t text[maxQuery];
+        size_t length = 0;
+        for (uint32_t k = 0; k < x->prefixLength; k++)
+        {
+            text[length++] = x->prefix[k];
+        }
+        for (uint32_t k = 0; k < x->textLength; k++)
+        {
+            text[length++] = x->text[k];
+        }
+        uint32_t nfdPrefix[maxQuery];
+        uint32_t nfd[2 * maxQuery];
+        size_t p = x->prefixLength == 0 ? 0 : Nfd(x->prefix, x->prefixLength, nfdPrefix);
+        size_t n = Nfd(x->text, x->textLength, nfd + p);
+        if ((x->prefixLength != 0 && p == 0) || n == 0 ||
+            !IsFcd(x->text, x->textLength, nfd + p, n) ||
+            (p != 0 && !IsFcd(x->prefix, x->prefixLength, nfdPrefix, p)))
+        {
+            continue;
+        }
+        memcpy(nfd, nfdPrefix, p * sizeof *nfd);
+        CheckClosed(t, m, closedMapping, text, length, x->prefixLength, nfd, p + n, p);
     }
 }
 
@@ -331,6 +450,7 @@ static bool CheckUnit(const CollationType* t, CollationBuilder* b)
         }
     }
     RandomChecks(t, m, &unit);
+    ClosureChecks(t, b);
     free(bytes);
     return true;
 }
@@ -430,7 +550,10 @@ int main(int argc, char** argv)
     int first = 2;
     bool queries = strcmp(argv[2], "--queries") == 0;
     bool answers = strcmp(argv[2], "--answers") == 0;
-    bool units = strcmp(argv[2], "--units") == 0;
+    // --open: --units, printing every FCD string with other elements than
+    // its NFD's.
+    s_showOpen = strcmp(argv[2], "--open") == 0;
+    bool units = strcmp(argv[2], "--units") == 0 || s_showOpen;
     const char* expected = argc > 3 && strcmp(argv[2], "--expect") == 0 ? argv[3] : nullptr;
     first += queries || answers || units ? 1 : expected != nullptr ? 2 : 0;
     s_print = answers;
@@ -480,6 +603,10 @@ int main(int argc, char** argv)
         printf("units: %zu types written and read back, %zu refused, %zu unreadable; %zu "
                "strings, %zu differ\n",
                built, refused - s_unreadable, s_unreadable, s_checked, s_differ);
+        printf("closure: %zu composites, %zu not closed; %zu mappings' strings and %zu random "
+               "strings in FCD, %zu and %zu with other elements than their NFD's\n",
+               s_closed[closedComposite], s_open[closedComposite], s_closed[closedMapping],
+               s_closed[closedRandom], s_open[closedMapping], s_open[closedRandom]);
     }
     free(rootUnit);
     if (!queries && !answers && !units)
@@ -495,5 +622,7 @@ int main(int argc, char** argv)
     RootFree(&root);
     RootFree(&unihan);
     free(s_hanUnit);
-    return expected != nullptr ? mismatch : units ? s_unreadable + s_differ != 0 : refused != 0;
+    return expected != nullptr ? mismatch
+           : units             ? s_unreadable + s_differ + s_open[closedComposite] != 0
+                               : refused != 0;
 }
