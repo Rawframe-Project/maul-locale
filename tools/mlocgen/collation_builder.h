@@ -9,12 +9,16 @@
 // node, with case bits from the root's elements of the string. At the end
 // the weight allocator gives each run of tailored nodes weights in the gap
 // between the root weights around it, and the temporary elements become
-// those. No canonical closure: the runtime reads NFD. [import] reads the
-// imported rules in place, through the caller.
+// those. Each string is mapped with its canonical closure, as ICU's
+// addWithClosure and closeOverComposites map it: the FCD strings
+// canonically equal to it and to the strings a composite ending it makes,
+// and every composite whose elements its NFD's now differ from. [import]
+// reads the imported rules in place, through the caller.
 
 #ifndef MLOCGEN_COLLATION_BUILDER_H
 #define MLOCGEN_COLLATION_BUILDER_H
 
+#include "collation_closure.h"
 #include "collation_mappings.h"
 #include "collation_root.h"
 #include "collation_root_elements.h"
@@ -36,6 +40,7 @@ typedef struct CollationBuilder
     // The tailoring's mappings, and the root's alone (for case bits).
     CollationMappings mappings;
     CollationMappings base;
+    CollationClosure closure;
     // ICU's node list and its root primaries' nodes, sorted by primary.
     uint64_t* nodes;
     size_t nodeCount;

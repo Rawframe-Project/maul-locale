@@ -1180,6 +1180,7 @@ if(MAUL_LOCALE_BUILD_TOOLS)
                                     tools/mlocgen/collation_gen.c tools/mlocgen/collation_root.c
                                     tools/mlocgen/collation_builder.c
                                     tools/mlocgen/collation_catalog.c
+                                    tools/mlocgen/collation_closure.c
                                     tools/mlocgen/collation_encode.c
                                     tools/mlocgen/collation_fast_table.c
                                     tools/mlocgen/collation_unsafe_table.c

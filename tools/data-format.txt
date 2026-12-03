@@ -5,7 +5,7 @@
 # SHA-256. tools/check_data_format.py fails when one of them changes;
 # --write records them again after the version is decided
 # (docs/internals/data.md#versions).
-format 0x80000006
+format 0x80000007
 layouts src/data_format.h src/kinds.h src/code_point_trie.h src/collation_fast_latin.h src/catalog_hash.h src/plural_rules.h src/locale_context.h src/collation_index.h src/collation_unsafe.h src/*_tables.h
 sha256 08e289d8c856ca10462b9425ad2866c6e8146b122b7b40c784872907238dd157 src/catalog_hash.h
 sha256 cf183ae406b0aedc0f5835cd149a21c3b8f35f6c296409901c5e9c067e02529a src/code_point_trie.h

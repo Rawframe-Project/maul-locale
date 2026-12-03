@@ -8,10 +8,9 @@
 
 #include "collation_mappings.h"
 
+#include "collation_closure.h"
 #include "collation_unit.h"
 #include "table_gen.h"
-
-#include "maul-unicode/properties.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -440,11 +439,13 @@ int CollationMappingsSuppress(CollationMappings* m, uint32_t codePoint)
     return kept >= 0;
 }
 
-// The code points not yet read, with their classes, and those given.
+// The code points not yet read, with their first and last combining
+// classes, and those given.
 typedef struct Reading
 {
     uint32_t* rest;
     uint8_t* classes;
+    uint8_t* trails;
     uint32_t restCount;
     uint32_t* given;
     uint32_t givenCount;
@@ -456,6 +457,7 @@ static void Take(Reading* r, uint32_t index)
     {
         r->rest[i - 1] = r->rest[i];
         r->classes[i - 1] = r->classes[i];
+        r->trails[i - 1] = r->trails[i];
     }
     r->restCount--;
 }
@@ -510,8 +512,9 @@ static const CollationCandidate* Contraction(const CollationCandidate* list, siz
         // the match while some entry starts with them; where it fails, the
         // scan goes back past the longest entry matched, and only a mark
         // there starts skipping. Past a skipped mark, only an entry
-        // extends the match (UTS #10 S2.1.2), a starter ends it, and a
-        // mark blocked by the class last skipped is skipped too.
+        // extends the match (UTS #10 S2.1.2), a code point starting with
+        // class 0 ends it, and one blocked (its first class not above the
+        // last skipped one's last) is skipped too.
         uint8_t k = r->classes[i];
         if (k == 0 && skipped != 0)
         {
@@ -519,6 +522,7 @@ static const CollationCandidate* Contraction(const CollationCandidate* list, siz
         }
         if (k != 0 && k <= skipped)
         {
+            skipped = r->trails[i];
             continue;
         }
         grown[length] = r->rest[i];
@@ -551,7 +555,7 @@ static const CollationCandidate* Contraction(const CollationCandidate* list, siz
         {
             break;
         }
-        skipped = k;
+        skipped = r->trails[i];
     }
     // Given in their order, then taken from the back.
     for (uint32_t j = 0; j < bestLength; j++)
@@ -616,12 +620,14 @@ uint32_t CollationMappingsElements(CollationMappings* m, const uint32_t* text, u
     Reading r = {
         .rest = malloc((length + 1) * sizeof *r.rest),
         .classes = malloc(length + 1),
+        .trails = malloc(length + 1),
         .given = malloc((length + 1) * sizeof *r.given),
     };
-    if (r.rest == nullptr || r.classes == nullptr || r.given == nullptr)
+    if (r.rest == nullptr || r.classes == nullptr || r.trails == nullptr || r.given == nullptr)
     {
         free(r.rest);
         free(r.classes);
+        free(r.trails);
         free(r.given);
         return 0;
     }
@@ -633,7 +639,8 @@ uint32_t CollationMappingsElements(CollationMappings* m, const uint32_t* text, u
     for (uint32_t i = start; i < length; i++)
     {
         r.rest[r.restCount] = text[i];
-        r.classes[r.restCount++] = muniGetCombiningClass(text[i]);
+        r.classes[r.restCount] = CollationLccc(text[i]);
+        r.trails[r.restCount++] = CollationTccc(text[i]);
     }
     while (r.restCount != 0)
     {
@@ -654,6 +661,7 @@ uint32_t CollationMappingsElements(CollationMappings* m, const uint32_t* text, u
     }
     free(r.rest);
     free(r.classes);
+    free(r.trails);
     free(r.given);
     return outLength;
 }

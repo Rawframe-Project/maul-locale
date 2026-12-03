@@ -4,7 +4,9 @@
 // The tailoring builder (collation_builder.h), ported from ICU4C's
 // CollationBuilder: addReset, getWeight16Before, getSpecialResetPosition,
 // addRelation, the node list's finding and inserting, setCaseBits,
-// makeTailoredCEs and finalizeCEs. Strengths inside are ICU's (primary
+// addWithClosure, addOnlyClosure, addTailComposites,
+// mergeCompositeIntoString, closeOverComposites, makeTailoredCEs and
+// finalizeCEs. Strengths inside are ICU's (primary
 // 0 to quaternary 3, identical 15), as the node list stores them.
 
 #include "collation_builder.h"
@@ -200,7 +202,8 @@ int CollationBuilderInit(CollationBuilder* b, const RootTable* root, CollationIm
     {
         return 0;
     }
-    if (!CollationMappingsInit(&b->mappings, root) || !CollationMappingsInit(&b->base, root))
+    if (!CollationMappingsInit(&b->mappings, root) || !CollationMappingsInit(&b->base, root) ||
+        !CollationClosureInit(&b->closure))
     {
         CollationBuilderFree(b);
         snprintf(error, errorSize, "out of memory");
@@ -215,6 +218,7 @@ void CollationBuilderFree(CollationBuilder* b)
     RootElementsFree(&b->elements);
     CollationMappingsFree(&b->mappings);
     CollationMappingsFree(&b->base);
+    CollationClosureFree(&b->closure);
     free(b->nodes);
     free(b->rootPrimaryIndexes);
     b->nodes = nullptr;
@@ -916,25 +920,282 @@ static void SetCaseBits(CollationBuilder* b, const uint32_t* nfd, uint32_t lengt
 }
 
 // ICU's addIfDifferent: the mapping, unless the string already has these
-// elements after its prefix.
+// elements after its prefix; *addedOut whether it was added.
 static int AddIfDifferent(CollationBuilder* b, const uint32_t* prefix, uint32_t prefixLength,
-                          const uint32_t* text, uint32_t length)
+                          const uint32_t* text, uint32_t length, const uint64_t* ces,
+                          uint32_t cesLength, bool* addedOut)
 {
+    *addedOut = false;
     uint32_t joined[2 * maxString];
-    memcpy(joined, prefix, prefixLength * sizeof *prefix);
+    if (prefixLength != 0)
+    {
+        memcpy(joined, prefix, prefixLength * sizeof *prefix);
+    }
     memcpy(joined + prefixLength, text, length * sizeof *text);
     uint64_t old[collationMaxExpansion];
     uint32_t count = CollationMappingsElements(&b->mappings, joined, prefixLength + length,
                                                prefixLength, old, 0);
-    if (count == (uint32_t)b->cesLength &&
-        memcmp(old, b->ces, (size_t)b->cesLength * sizeof *old) == 0)
+    if (count == cesLength && memcmp(old, ces, cesLength * sizeof *old) == 0)
     {
         return 1;
     }
-    return CollationMappingsAdd(&b->mappings, prefix, prefixLength, text, length, b->ces,
-                                (uint32_t)b->cesLength)
+    *addedOut = true;
+    return CollationMappingsAdd(&b->mappings, prefix, prefixLength, text, length, ces, cesLength)
                ? 1
                : Fail(b, "writing collation elements");
+}
+
+enum
+{
+    // The FCD strings of one prefix a closure keeps.
+    maxPrefixes = 64,
+};
+
+// The strings of a closure and the elements they map to.
+typedef struct Closing
+{
+    CollationBuilder* b;
+    const uint32_t* prefix;
+    uint32_t prefixLength;
+    const uint64_t* ces;
+    uint32_t cesLength;
+    // A prefix's FCD strings, kept while its strings' are visited.
+    uint32_t prefixes[maxPrefixes][collationMaxContext];
+    uint32_t prefixLengths[maxPrefixes];
+    uint32_t prefixCount;
+} Closing;
+
+static int AddClosed(void* context, const uint32_t* text, uint32_t length)
+{
+    Closing* c = context;
+    bool added = false;
+    return AddIfDifferent(c->b, c->prefix, c->prefixLength, text, length, c->ces, c->cesLength,
+                          &added);
+}
+
+static int KeepPrefix(void* context, const uint32_t* text, uint32_t length)
+{
+    Closing* c = context;
+    if (c->prefixCount == maxPrefixes)
+    {
+        return Fail(c->b, "a prefix with too many canonically equal strings");
+    }
+    memcpy(c->prefixes[c->prefixCount], text, length * sizeof *text);
+    c->prefixLengths[c->prefixCount++] = length;
+    return 1;
+}
+
+// ICU's addOnlyClosure: the elements for every FCD string canonically
+// equal to the prefix and text but the NFD ones themselves.
+static int AddOnlyClosure(CollationBuilder* b, const uint32_t* nfdPrefix, uint32_t prefixLength,
+                          const uint32_t* nfd, uint32_t length, const uint64_t* ces,
+                          uint32_t cesLength)
+{
+    Closing* c = malloc(sizeof *c);
+    if (c == nullptr)
+    {
+        return Fail(b, "out of memory");
+    }
+    *c = (Closing){.b = b,
+                   .prefix = nfdPrefix,
+                   .prefixLength = prefixLength,
+                   .ces = ces,
+                   .cesLength = cesLength};
+    int ok = CollationClosureVariants(&b->closure, nfd, length, AddClosed, c);
+    if (ok && prefixLength != 0)
+    {
+        ok = CollationClosureVariants(&b->closure, nfdPrefix, prefixLength, KeepPrefix, c);
+        for (uint32_t i = 0; ok && i < c->prefixCount; i++)
+        {
+            c->prefix = c->prefixes[i];
+            c->prefixLength = c->prefixLengths[i];
+            bool added = false;
+            ok = AddIfDifferent(b, c->prefix, c->prefixLength, nfd, length, ces, cesLength,
+                                &added) &&
+                 CollationClosureVariants(&b->closure, nfd, length, AddClosed, c);
+        }
+    }
+    free(c);
+    return ok && !b->failed;
+}
+
+// ICU's mergeCompositeIntoString: the NFD and FCD strings that join a
+// composite, whose NFD starts with the string's last starter, into that
+// starter and the marks after it; false when they would not be FCD or
+// canonically equal, or would add nothing.
+static bool MergeComposite(const uint32_t* nfd, uint32_t length, uint32_t afterStarter,
+                           const CollationComposite* k, uint32_t* newNfd, uint32_t* newNfdLength,
+                           uint32_t* newText, uint32_t* newTextLength)
+{
+    if (k->length == 1 ||
+        (length - afterStarter == k->length - 1 &&
+         memcmp(nfd + afterStarter, k->nfd + 1, (k->length - 1) * sizeof *nfd) == 0))
+    {
+        return false;
+    }
+    uint32_t n = afterStarter;
+    memcpy(newNfd, nfd, n * sizeof *nfd);
+    uint32_t t = afterStarter - 1;
+    memcpy(newText, nfd, t * sizeof *nfd);
+    newText[t++] = k->codePoint;
+    uint32_t source = afterStarter;
+    uint32_t decomp = 1;
+    uint8_t sourceClass = 0;
+    uint8_t decompClass = 0;
+    bool haveSource = false;
+    for (;;)
+    {
+        if (!haveSource)
+        {
+            if (source >= length)
+            {
+                break;
+            }
+            sourceClass = muniGetCombiningClass(nfd[source]);
+            haveSource = true;
+        }
+        if (decomp >= k->length)
+        {
+            break;
+        }
+        uint32_t d = k->nfd[decomp];
+        decompClass = muniGetCombiningClass(d);
+        if (decompClass == 0 || sourceClass < decompClass)
+        {
+            return false;
+        }
+        if (decompClass < sourceClass)
+        {
+            newNfd[n++] = d;
+            decomp++;
+        }
+        else if (d != nfd[source])
+        {
+            return false;
+        }
+        else
+        {
+            newNfd[n++] = d;
+            decomp++;
+            source++;
+            haveSource = false;
+        }
+    }
+    if (haveSource)
+    {
+        if (sourceClass < decompClass)
+        {
+            return false;
+        }
+        for (; source < length; source++)
+        {
+            newNfd[n++] = nfd[source];
+            newText[t++] = nfd[source];
+        }
+    }
+    else
+    {
+        for (; decomp < k->length; decomp++)
+        {
+            newNfd[n++] = k->nfd[decomp];
+        }
+    }
+    *newNfdLength = n;
+    *newTextLength = t;
+    return true;
+}
+
+// ICU's addTailComposites: each composite whose NFD starts with the
+// string's last starter, joined into the string as an FCD string, mapped
+// to the elements its NFD has, with that string's closure.
+static int AddTailComposites(CollationBuilder* b, const uint32_t* nfdPrefix, uint32_t prefixLength,
+                             const uint32_t* nfd, uint32_t length)
+{
+    uint32_t afterStarter = length;
+    while (afterStarter > 0 && muniGetCombiningClass(nfd[afterStarter - 1]) != 0)
+    {
+        afterStarter--;
+    }
+    // No closure to Hangul syllables: the runtime splits them itself.
+    if (afterStarter == 0 || IsJamoL(nfd[afterStarter - 1]) ||
+        length + closureMaxDecomposition > maxString)
+    {
+        return 1;
+    }
+    size_t first = 0;
+    size_t count = CollationClosureStarting(&b->closure, nfd[afterStarter - 1], &first);
+    for (size_t i = first; i < first + count; i++)
+    {
+        uint32_t newNfd[maxString];
+        uint32_t newText[maxString];
+        uint32_t newNfdLength = 0;
+        uint32_t newTextLength = 0;
+        if (!MergeComposite(nfd, length, afterStarter, &b->closure.composites[i], newNfd,
+                            &newNfdLength, newText, &newTextLength))
+        {
+            continue;
+        }
+        uint32_t joined[2 * maxString];
+        if (prefixLength != 0)
+        {
+            memcpy(joined, nfdPrefix, prefixLength * sizeof *joined);
+        }
+        memcpy(joined + prefixLength, newNfd, newNfdLength * sizeof *joined);
+        uint64_t ces[collationMaxExpansion];
+        uint32_t cesLength = CollationMappingsElements(
+            &b->mappings, joined, prefixLength + newNfdLength, prefixLength, ces, 0);
+        // A mapping that cannot be stored is left out, as ICU leaves it.
+        if (cesLength > collationMaxExpansion || newTextLength > collationMaxContext + 1)
+        {
+            continue;
+        }
+        bool added = false;
+        if (!AddIfDifferent(b, nfdPrefix, prefixLength, newText, newTextLength, ces, cesLength,
+                            &added) ||
+            (added &&
+             !AddOnlyClosure(b, nfdPrefix, prefixLength, newNfd, newNfdLength, ces, cesLength)))
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// ICU's addWithClosure: the NFD prefix and text, the FCD strings
+// canonically equal to them, and the composites that end them.
+static int AddWithClosure(CollationBuilder* b, const uint32_t* nfdPrefix, uint32_t prefixLength,
+                          const uint32_t* nfd, uint32_t length)
+{
+    uint64_t ces[collationMaxExpansion];
+    uint32_t cesLength = (uint32_t)b->cesLength;
+    memcpy(ces, b->ces, cesLength * sizeof *ces);
+    bool added = false;
+    return AddIfDifferent(b, nfdPrefix, prefixLength, nfd, length, ces, cesLength, &added) &&
+           AddOnlyClosure(b, nfdPrefix, prefixLength, nfd, length, ces, cesLength) &&
+           AddTailComposites(b, nfdPrefix, prefixLength, nfd, length);
+}
+
+// ICU's closeOverComposites: every composite mapped to the elements its
+// NFD has, where those differ from its own.
+static int CloseOverComposites(CollationBuilder* b)
+{
+    for (size_t i = 0; i < b->closure.count; i++)
+    {
+        const CollationComposite* k = &b->closure.composites[i];
+        uint64_t ces[collationMaxExpansion];
+        uint32_t cesLength = CollationMappingsElements(&b->mappings, k->nfd, k->length, 0, ces, 0);
+        // Too many elements from the decomposition: left out, as ICU does.
+        if (cesLength > collationMaxExpansion)
+        {
+            continue;
+        }
+        bool added = false;
+        if (!AddIfDifferent(b, nullptr, 0, &k->codePoint, 1, ces, cesLength, &added))
+        {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 // The relation's node inserted after the position and the temporary
@@ -1008,7 +1269,7 @@ static int AddRelation(CollationBuilder* b, int32_t strength, const uint32_t* pr
                         "extension string adds too many collation elements (more than 31 total)");
         }
     }
-    int ok = AddIfDifferent(b, nfdPrefix, (uint32_t)p, nfd, (uint32_t)n);
+    int ok = AddWithClosure(b, nfdPrefix, (uint32_t)p, nfd, (uint32_t)n);
     b->cesLength = before;
     return ok;
 }
@@ -1306,8 +1567,6 @@ static int CopyHanReferences(CollationBuilder* b)
     for (size_t i = 0; root->radicalOrder && i < root->count; i++)
     {
         uint32_t c = root->mappings[i].text[0];
-        // A code point NFD decomposes is never read (CJK compatibility
-        // ideographs).
         if (root->mappings[i].hanReference && !CollationLeftOut(c) &&
             !CollationMappingsCopyRoot(&b->mappings, c))
         {
@@ -1333,6 +1592,10 @@ int CollationBuilderFinish(CollationBuilder* b)
         {
             return 0;
         }
+    }
+    if (!CloseOverComposites(b))
+    {
+        return 0;
     }
     // finalizeCEs: each temporary element becomes its node's, its case
     // bits kept.

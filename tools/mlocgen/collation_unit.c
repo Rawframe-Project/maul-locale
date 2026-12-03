@@ -10,7 +10,6 @@
 #include "table_gen.h"
 #include "trie_gen.h"
 
-#include "maul-unicode/normalize.h"
 #include "maul-unicode/properties.h"
 
 #include <stdio.h>
@@ -35,22 +34,8 @@ typedef struct Builder
 
 bool CollationLeftOut(uint32_t codePoint)
 {
-    if ((codePoint >= 0xAC00 && codePoint <= 0xD7A3) ||
-        (codePoint >= 0xD800 && codePoint <= 0xDFFF))
-    {
-        return true;
-    }
-    char text[4];
-    size_t n = codePoint < 0x80 ? 1 : codePoint < 0x800 ? 2 : codePoint < 0x10000 ? 3 : 4;
-    static const uint8_t lead[] = {0, 0, 0xC0, 0xE0, 0xF0};
-    for (size_t i = n; i-- > 1;)
-    {
-        text[i] = (char)(0x80 | ((codePoint >> (6 * (n - 1 - i))) & 0x3F));
-    }
-    text[0] = (char)(lead[n] | (codePoint >> (6 * (n - 1))));
-    muniQuickCheck answer = muni_quickCheckYes;
-    return muniCheckNormalization(text, n, muni_nfd, &answer).status == muni_success &&
-           answer != muni_quickCheckYes;
+    return (codePoint >= 0xAC00 && codePoint <= 0xD7A3) ||
+           (codePoint >= 0xD800 && codePoint <= 0xDFFF);
 }
 
 uint32_t CollationSampleText(uint32_t sample, uint32_t* textOut)
