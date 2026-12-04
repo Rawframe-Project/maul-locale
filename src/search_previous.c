@@ -133,7 +133,10 @@ MLOC_NODISCARD static bool PastCluster(Find* f, size_t from, uint32_t* indexOut)
 static mlocResult FindPrevious(const mlocSearcher* searcher, NfdText text, size_t from,
                                size_t* startOut, size_t* endOut)
 {
-    Find* f = &(Find){0};
+    // Not cleared: the find's opening sets what is read before it is
+    // written (its ring is 8 KB, which clearing made most of a find's time).
+    Find find;
+    Find* f = &find;
     mlocResult opened = mlocSearchOpenFind(f, searcher, text, from, startOut, endOut);
     if (opened != mloc_success)
     {

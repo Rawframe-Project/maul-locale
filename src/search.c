@@ -284,7 +284,10 @@ MLOC_NODISCARD static bool Bounds(Find* f, uint32_t index, uint32_t end, uint64_
 static mlocResult FindNext(const mlocSearcher* searcher, NfdText text, size_t from,
                            size_t* startOut, size_t* endOut)
 {
-    Find* f = &(Find){0};
+    // Not cleared: the find's opening sets what is read before it is
+    // written (its ring is 8 KB, which clearing made most of a find's time).
+    Find find;
+    Find* f = &find;
     mlocResult opened = mlocSearchOpenFind(f, searcher, text, from, startOut, endOut);
     if (opened != mloc_success)
     {
