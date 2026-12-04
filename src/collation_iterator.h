@@ -28,7 +28,7 @@
 #define MLOC_SRC_COLLATION_ITERATOR_H
 
 #include "collation_tables.h"
-#include "nfd_stream.h"
+#include "fcd_stream.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -55,7 +55,8 @@ typedef struct CollationIterator
     // The radical-stroke Han table, read for Han the tailoring leaves to
     // the root (the unihan types), or null.
     const CollationHan* han;
-    NfdStream nfd;
+    // The text, read as ICU4C's FCD iterator reads it.
+    FcdStream source;
     // Digits as numbers (UCA's numeric ordering, CLDR's kn); false after
     // start.
     bool numeric;
@@ -65,7 +66,9 @@ typedef struct CollationIterator
     uint32_t ceNext;
     // Code points read from the stream ahead of the one being given.
     uint32_t upcoming[collationLookahead];
+    // Each one's first and last combining classes.
     uint8_t upcomingClasses[collationLookahead];
+    uint8_t upcomingTrails[collationLookahead];
     uint32_t upcomingFrom[collationLookahead];
     // Each one's count in the stream.
     uint32_t upcomingAt[collationLookahead];
@@ -74,12 +77,14 @@ typedef struct CollationIterator
     uint32_t high;
     // Code points read from the stream so far, and those a discontiguous
     // contraction took past the lookahead (by that count), still to be
-    // read and dropped. The marks it skipped there need no new range: a
-    // segment longer than the lookahead is longer than the NFD window,
-    // so they already come from its end.
+    // read and dropped. The marks it skipped there come from where the
+    // match ended, as ICU4C's skipped buffer gives them: those read before
+    // the count skipUntil, from skipFrom.
     uint32_t taken;
     uint32_t dropped[collationMaxDropped];
     uint32_t droppedCount;
+    uint32_t skipUntil;
+    uint32_t skipFrom;
     // The last discontiguous scan that reached a starter or the end: the
     // count where it stopped, and the highest class it left in the
     // stream. A later scan inside it that has skipped a mark of that

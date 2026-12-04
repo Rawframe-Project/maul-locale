@@ -7,8 +7,9 @@
 // (src/generated/collation.mloc). A locale's -u-co picks among its
 // collation types; its -u- keys set the options (ks, ka, kv, kf, kc, kn,
 // kb, kr); the options of the call override them. Text is always compared
-// in NFD, whatever kk asks. Sort keys are ICU4C's bytes, with a version to
-// store beside them.
+// as ICU4C compares it with normalization on, whatever kk asks: FCD text as
+// it is, the rest as its NFD. Sort keys are ICU4C's bytes, with a version
+// to store beside them.
 
 #ifndef MAUL_LOCALE_COLLATE_H
 #define MAUL_LOCALE_COLLATE_H

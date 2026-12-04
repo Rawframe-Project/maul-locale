@@ -22,7 +22,7 @@ if (mlocInitCollator(&set, &locale, nullptr, &collator) == mloc_success &&
 }
 ```
 
-`mlocCollator_CompareUtf16` compares UTF-16 text with the same result, reading a lone surrogate as U+FFFD. A collator is a value that may be shared by every thread. Text is compared as Unicode normalizes it, whatever its form.
+`mlocCollator_CompareUtf16` compares UTF-16 text with the same result, reading a lone surrogate as U+FFFD. A collator is a value that may be shared by every thread. Text is compared as ICU4C compares it with normalization on, whatever `kk` asks: text already in FCD (as nearly all text is) is read as it is, the rest as its NFD. Canonically equal texts compare alike, but for a few strings that a later rule of a tailoring changes, in ICU4C's data as in the library's (in bo, lt, se and vi).
 
 ## Sort keys
 

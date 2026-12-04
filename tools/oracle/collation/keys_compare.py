@@ -41,7 +41,7 @@ def rootHan(tag,qline):
     return all(any(lo<=c<=hi for lo,hi in han) and c not in short[t] for c in cps)
 rootHanSkipped=0
 HAN_PROBES={'q 4E00','q 963F','q 4E28','q 2A6D9','q 20000','q 9F52','q 5B57','q 3400',
-            'q 9FA5','q 2F00','q 2E80','q 3220'}
+            'q 9FA5','q 2F00','q 2E80','q 3220','q F900'}
 def hasHan(qline):
     return qline.strip() in HAN_PROBES
 hanSkipped=0

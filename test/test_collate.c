@@ -126,6 +126,41 @@ static void TestDiscontiguous(void)
           "a discontiguous contraction only extends an entry matched: d z dot caron is d, z caron");
 }
 
+// Canonically equal spellings: read as they are where they are FCD, as
+// their NFD where they are not; each pair's keys are the same bytes.
+static bool SameKeys(const char* id, const char* a, const char* b)
+{
+    mlocCollator c;
+    uint8_t x[256];
+    uint8_t y[256];
+    size_t xn = 0;
+    size_t yn = 0;
+    return Make(id, nullptr, &c) &&
+           mlocCollator_GetSortKey(&c, a, strlen(a), x, sizeof(x), &xn) == mloc_success &&
+           mlocCollator_GetSortKey(&c, b, strlen(b), y, sizeof(y), &yn) == mloc_success &&
+           xn == yn && memcmp(x, y, xn) == 0;
+}
+
+static void TestCanonicalForms(void)
+{
+    // a umlaut, precomposed and as a with U+0308; u with diaeresis and
+    // macron, precomposed and in pieces.
+    CHECK(SameKeys("de", "\xC3\xA4", "a\xCC\x88") && SameKeys("sv", "\xC3\xA4", "a\xCC\x88") &&
+              SameKeys("vi", "\xC7\x96", "u\xCC\x88\xCC\x84") &&
+              SameKeys("en", "\xC7\x96", "\xC3\xBC\xCC\x84"),
+          "a composite and its pieces: the same keys, root and tailored");
+    // a umlaut then a dot below, which is not FCD, against its NFD a, dot
+    // below, diaeresis.
+    CHECK(SameKeys("de", "\xC3\xA4\xCC\xA3", "a\xCC\xA3\xCC\x88") &&
+              SameKeys("en", "a\xCC\x81\xCC\xA3", "a\xCC\xA3\xCC\x81"),
+          "a segment that is not FCD is read as its NFD");
+    // Hangul gak as a syllable and as jamo; Tibetan vowel sign ii
+    // (U+0F73) and its pieces after ka.
+    CHECK(SameKeys("ko", "\xEA\xB0\x81", "\xE1\x84\x80\xE1\x85\xA1\xE1\x86\xA8") &&
+              SameKeys("bo", "\xE0\xBD\x80\xE0\xBD\xB3", "\xE0\xBD\x80\xE0\xBD\xB1\xE0\xBD\xB2"),
+          "a Hangul syllable as its jamo, a Tibetan composite vowel as its pieces");
+}
+
 // Thai sara e (U+0E40) before ko kai (U+0E01), and after it.
 #define THAI_E_KO "\xE0\xB9\x80\xE0\xB8\x81"
 #define THAI_KO_E "\xE0\xB8\x81\xE0\xB9\x80"
@@ -628,6 +663,7 @@ int main(void)
     TestTailorings();
     TestImportedRules();
     TestDiscontiguous();
+    TestCanonicalForms();
     TestTailoringVersions();
     TestEveryType();
     TestSortKeys();
