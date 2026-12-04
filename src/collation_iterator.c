@@ -639,12 +639,29 @@ bool mlocCollationNextElement(CollationIterator* it, uint64_t* elementOut)
 {
     if (it->ceNext == it->ceCount)
     {
-        if (!Upcoming(it, 0))
+        uint32_t c = 0;
+        if (it->upcomingCount == 0 && it->droppedCount == 0)
         {
-            return false;
+            // Nothing read ahead and nothing to drop: the stream's next
+            // code point, counted as read, without the lookahead.
+            uint8_t lead = 0;
+            uint8_t trail = 0;
+            uint32_t from = 0;
+            if (!mlocFcdNextFrom(&it->source, &c, &lead, &trail, &from))
+            {
+                return false;
+            }
+            it->taken++;
         }
-        uint32_t c = it->upcoming[0];
-        Remove(it, 0);
+        else
+        {
+            if (!Upcoming(it, 0))
+            {
+                return false;
+            }
+            c = it->upcoming[0];
+            Remove(it, 0);
+        }
         int32_t digit = Digit(it, c);
         if (digit >= 0)
         {
@@ -655,6 +672,13 @@ bool mlocCollationNextElement(CollationIterator* it, uint64_t* elementOut)
         }
         const CollationRoot* unit = nullptr;
         uint32_t ce32 = Value(it, c, &unit);
+        if (!mlocCe32IsSpecial(ce32))
+        {
+            // One element, given at once.
+            mlocCollationIteratorRemember(it, c);
+            *elementOut = mlocCe32Element(ce32);
+            return true;
+        }
         if (IsContext(ce32, collationTagPrefix))
         {
             ce32 = MatchPrefix(it, unit, mlocCe32Index(ce32));
