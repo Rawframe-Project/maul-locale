@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 MLOC_NODISCARD static bool IsLower(char c)
 {
@@ -24,7 +25,9 @@ MLOC_NODISCARD static bool IsDigit(char c)
 }
 
 // The length of a field's text, or SIZE_MAX when a byte after it is not
-// NUL.
+// NUL. The bytes after it are checked eight at a time, since every
+// component's start checks the caller's locale and the tail alone is 112
+// bytes, nearly all of them NUL.
 static size_t TextLength(const char* field, size_t size)
 {
     size_t n = 0;
@@ -32,7 +35,17 @@ static size_t TextLength(const char* field, size_t size)
     {
         n++;
     }
-    for (size_t i = n; i < size; i++)
+    size_t i = n;
+    for (; i + 8 <= size; i += 8)
+    {
+        uint64_t word = 0;
+        memcpy(&word, field + i, sizeof(word));
+        if (word != 0)
+        {
+            return SIZE_MAX;
+        }
+    }
+    for (; i < size; i++)
     {
         if (field[i] != '\0')
         {
