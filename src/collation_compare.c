@@ -3,6 +3,7 @@
 
 #include "collation_compare.h"
 
+#include "bytes.h"
 #include "collation_iterator.h"
 #include "invariant.h"
 
@@ -412,8 +413,11 @@ bool mlocCollationUnsafeBackward(const CollationRoot* root, const CollationSetti
     uint32_t d[nfdMaxDecomposition] = {codePoint};
     uint8_t lead = 0;
     uint8_t trail = 0;
-    // Below U+00C0 a code point is its own NFD with class 0.
-    if (codePoint >= 0xC0)
+    // Below U+0300 a code point starts with class 0, and a composite there
+    // is unsafe by the ranges alone: the data's canonical closure maps it
+    // in every contraction whose last letter it composes (ICU4C's
+    // addTailComposites), so it is among the code points after the first.
+    if (codePoint >= 0x300)
     {
         (void)mlocNfdDecompose(codePoint, d, &lead, &trail);
     }
@@ -447,6 +451,22 @@ MLOC_NODISCARD static bool Inside(NfdText text, size_t at)
                : (text.bytes[at] & 0xC0) == 0x80;
 }
 
+// The count of leading bytes two buffers share, of at most limit: eight
+// at a time while they agree, then one by one.
+static size_t CommonBytes(const uint8_t* a, const uint8_t* b, size_t limit)
+{
+    size_t p = 0;
+    while (p + 8 <= limit && mlocLoad64(a + p) == mlocLoad64(b + p))
+    {
+        p += 8;
+    }
+    while (p < limit && a[p] == b[p])
+    {
+        p++;
+    }
+    return p;
+}
+
 size_t mlocCollationIdenticalPrefix(const CollationRoot* root, const CollationSettings* settings,
                                     NfdText a, NfdText b)
 {
@@ -467,17 +487,12 @@ size_t mlocCollationIdenticalPrefix(const CollationRoot* root, const CollationSe
     }
     if (a.units != nullptr)
     {
-        while (p < limit && a.units[p] == b.units[p])
-        {
-            p++;
-        }
+        // Whole units only: a byte shared inside a unit is not.
+        p = CommonBytes((const uint8_t*)a.units, (const uint8_t*)b.units, limit * 2) / 2;
     }
     else
     {
-        while (p < limit && a.bytes[p] == b.bytes[p])
-        {
-            p++;
-        }
+        p = CommonBytes(a.bytes, b.bytes, limit);
     }
     while (p > 0 && (Inside(a, p) || Inside(b, p)))
     {
