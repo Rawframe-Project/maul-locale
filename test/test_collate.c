@@ -301,7 +301,7 @@ static int KeyOrder(const char* id, const mlocCollatorOptions* options, const ch
                     const char* b)
 {
     mlocCollator c;
-    uint8_t keys[2][256];
+    uint8_t keys[2][1024];
     size_t lengths[2] = {0, 0};
     const char* texts[2] = {a, b};
     if (!Make(id, options, &c))
@@ -366,6 +366,26 @@ static void TestSortKeys(void)
         }
     }
     CHECK(ok, "keys order texts as the compare does, under each key and level");
+    // Around the 128 elements a key's first pass keeps for its later
+    // levels: texts of 126 to 200 letters that differ at the end in their
+    // secondaries, or at the start in their tertiaries.
+    static const size_t lengths[] = {126, 127, 128, 200};
+    static char x[256];
+    static char y[256];
+    for (size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); i++)
+    {
+        size_t n = lengths[i];
+        memset(x, 'a', n);
+        memset(y, 'a', n);
+        memcpy(x + n, "a", 2);
+        memcpy(y + n, "\xC3\xA1", 3);
+        ok = ok && Order("en", nullptr, x, y) == -1 && KeyOrder("en", nullptr, x, y) == -1;
+        x[0] = 'A';
+        x[n] = '\0';
+        y[n] = '\0';
+        ok = ok && Order("en", nullptr, x, y) == 1 && KeyOrder("en", nullptr, x, y) == 1;
+    }
+    CHECK(ok, "keys of texts with more elements than the first pass keeps order as the compare");
     mlocCollator c;
     uint8_t key[64];
     memset(key, 0xEE, sizeof(key));
