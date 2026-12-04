@@ -25,10 +25,9 @@ MLOC_NODISCARD static bool IsDigit(char c)
 }
 
 // The length of a field's text, or SIZE_MAX when a byte after it is not
-// NUL.
-// A field's text length, or SIZE_MAX when a byte past its text is not 0.
-// The bytes past it are checked eight at a time: the tail's 112 bytes,
-// one by one, were most of every component's start.
+// NUL. The bytes after it are checked eight at a time, since every
+// component's start checks the caller's locale and the tail alone is 112
+// bytes, nearly all of them NUL.
 static size_t TextLength(const char* field, size_t size)
 {
     size_t n = 0;
