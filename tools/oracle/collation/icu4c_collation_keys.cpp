@@ -9,6 +9,9 @@
 // library's ("k error" for a tag ICU cannot open). Each tag line also
 // names, after a tab, the locale and type ICU's loader took (its actual
 // locale), since ICU's data leaves some CLDR locales and types out.
+// Normalization is on, as the library always reads text as its NFD (kk):
+// ICU then normalizes the segments that are not FCD, and reads FCD text
+// as it reads it with normalization off.
 //   g++ -O2 -I$ICU/include icu4c_collation_keys.cpp -L$ICU/lib \
 //       -licui18n -licuuc -Wl,-rpath,$ICU/lib -o icu_keys
 #include <cstdio>
@@ -35,6 +38,10 @@ int main()
             if (U_FAILURE(e))
             {
                 coll.reset();
+            }
+            if (coll)
+            {
+                coll->setAttribute(UCOL_NORMALIZATION_MODE, UCOL_ON, e);
             }
             // The locale and type ICU's loader took, which its data may lack.
             Locale actual = coll ? coll->getLocale(ULOC_ACTUAL_LOCALE, e) : Locale::getRoot();

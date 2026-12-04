@@ -26,9 +26,11 @@ void mlocCollationIteratorStartText(CollationIterator* it, const CollationRoot* 
     it->high = 0;
     it->taken = 0;
     it->droppedCount = 0;
+    it->skipUntil = 0;
+    it->skipFrom = 0;
     it->scanEnd = 0;
     it->scanMax = 0;
-    mlocNfdStartText(&it->nfd, text);
+    mlocFcdStartText(&it->source, text);
 }
 
 // Whether a contraction took the code point the stream gives at the
@@ -49,14 +51,16 @@ MLOC_NODISCARD static bool Dropped(CollationIterator* it, uint32_t at, bool drop
     return false;
 }
 
-// The next code point of a stream that no contraction took, its count
-// advanced past it (*atOut, its own count).
-MLOC_NODISCARD static bool Read(CollationIterator* it, NfdStream* s, uint32_t* count, bool drop,
-                                uint32_t* c, uint8_t* k, uint32_t* from, uint32_t* atOut)
+// The next code point of a stream that no contraction took, with its
+// first and last combining classes, its count advanced past it (*atOut,
+// its own count).
+MLOC_NODISCARD static bool Read(CollationIterator* it, FcdStream* s, uint32_t* count, bool drop,
+                                uint32_t* c, uint8_t* k, uint8_t* trail, uint32_t* from,
+                                uint32_t* atOut)
 {
     for (;;)
     {
-        if (!mlocNfdNextFrom(s, c, k, from))
+        if (!mlocFcdNextFrom(s, c, k, trail, from))
         {
             return false;
         }
@@ -77,16 +81,18 @@ MLOC_NODISCARD static bool Upcoming(CollationIterator* it, uint32_t index)
     {
         uint32_t c = 0;
         uint8_t k = 0;
+        uint8_t trail = 0;
         uint32_t from = 0;
         uint32_t at = 0;
-        if (!Read(it, &it->nfd, &it->taken, true, &c, &k, &from, &at))
+        if (!Read(it, &it->source, &it->taken, true, &c, &k, &trail, &from, &at))
         {
             return false;
         }
         it->upcoming[it->upcomingCount] = c;
         it->upcomingClasses[it->upcomingCount] = k;
+        it->upcomingTrails[it->upcomingCount] = trail;
         it->upcomingAt[it->upcomingCount] = at;
-        it->upcomingFrom[it->upcomingCount++] = from;
+        it->upcomingFrom[it->upcomingCount++] = at < it->skipUntil ? it->skipFrom : from;
     }
     return index < it->upcomingCount;
 }
@@ -98,6 +104,7 @@ static void Remove(CollationIterator* it, uint32_t index)
     {
         it->upcoming[i - 1] = it->upcoming[i];
         it->upcomingClasses[i - 1] = it->upcomingClasses[i];
+        it->upcomingTrails[i - 1] = it->upcomingTrails[i];
         it->upcomingFrom[i - 1] = it->upcomingFrom[i];
         it->upcomingAt[i - 1] = it->upcomingAt[i];
     }
@@ -184,6 +191,7 @@ typedef struct Match
     uint32_t from[collationMaxContext];
     uint32_t at[collationMaxContext];
     uint8_t classes[collationMaxContext];
+    uint8_t trails[collationMaxContext];
     uint32_t length;
     uint32_t end;
 } Match;
@@ -193,7 +201,7 @@ typedef struct Match
 // ICU4C's skipped buffer does.
 typedef struct Ahead
 {
-    NfdStream stream;
+    FcdStream stream;
     uint32_t count;
     bool started;
     // The copy was not read: too many code points wait to be dropped.
@@ -201,15 +209,16 @@ typedef struct Ahead
 } Ahead;
 
 // The upcoming code point at the index (one more than the last asked)
-// and its class: from the lookahead, else from the copy; *atOut its
-// count in the stream past the lookahead.
+// and its first and last classes: from the lookahead, else from the
+// copy; *atOut its count in the stream past the lookahead.
 MLOC_NODISCARD static bool Next(CollationIterator* it, Ahead* a, uint32_t index, uint32_t* c,
-                                uint8_t* k, uint32_t* atOut)
+                                uint8_t* k, uint8_t* trail, uint32_t* atOut)
 {
     if (Upcoming(it, index))
     {
         *c = it->upcoming[index];
         *k = it->upcomingClasses[index];
+        *trail = it->upcomingTrails[index];
         *atOut = it->upcomingAt[index];
         return true;
     }
@@ -221,12 +230,12 @@ MLOC_NODISCARD static bool Next(CollationIterator* it, Ahead* a, uint32_t index,
     }
     if (!a->started)
     {
-        a->stream = it->nfd;
+        a->stream = it->source;
         a->count = it->taken;
         a->started = true;
     }
     uint32_t from = 0;
-    return Read(it, &a->stream, &a->count, false, c, k, &from, atOut);
+    return Read(it, &a->stream, &a->count, false, c, k, trail, &from, atOut);
 }
 
 // Where the upcoming code point at the index, the last one read, ends
@@ -235,9 +244,9 @@ static uint32_t EndOf(CollationIterator* it, const Ahead* a, uint32_t index)
 {
     if (index < it->upcomingCount)
     {
-        return Upcoming(it, index + 1) ? it->upcomingFrom[index + 1] : mlocNfdPeekFrom(&it->nfd);
+        return Upcoming(it, index + 1) ? it->upcomingFrom[index + 1] : mlocFcdPeekFrom(&it->source);
     }
-    return mlocNfdPeekFrom(&a->stream);
+    return mlocFcdPeekFrom(&a->stream);
 }
 
 // Takes a match's code points out: from the lookahead, or by their
@@ -255,6 +264,12 @@ static void TakeOut(CollationIterator* it, const Match* best)
         {
             it->upcomingFrom[i] = best->end;
         }
+    }
+    if (last >= it->upcomingCount)
+    {
+        // The marks skipped past the lookahead, read later.
+        it->skipUntil = best->at[best->length - 1];
+        it->skipFrom = best->end;
     }
     for (uint32_t j = best->length; j-- > 0;)
     {
@@ -347,16 +362,18 @@ static void Skip(Scan* s, uint8_t k)
 // those, past the longest entry matched, and only a mark there starts
 // the discontiguous rule (UTS #10 S2.1.1 processes the non-starters
 // right after a match). Past a skipped mark, a code point extends the
-// match only when the match and it are an entry (S2.1.2), the class
-// last skipped below its own.
+// match only when the match and it are an entry (S2.1.2), the last class
+// of the code point last skipped below its first (ICU4C's FCD16 values;
+// both the one class of a code point in NFD).
 MLOC_NODISCARD static bool Step(CollationIterator* it, const CollationRoot* r, uint32_t number,
                                 Scan* s, uint32_t* index)
 {
     uint32_t i = *index;
     uint32_t c = 0;
     uint8_t k = 0;
+    uint8_t trail = 0;
     uint32_t at = 0;
-    if (!Next(it, &s->ahead, i, &c, &k, &at))
+    if (!Next(it, &s->ahead, i, &c, &k, &trail, &at))
     {
         s->stop = s->ahead.limited ? 0 : UINT32_MAX;
         return false;
@@ -375,6 +392,7 @@ MLOC_NODISCARD static bool Step(CollationIterator* it, const CollationRoot* r, u
     if (k != 0 && k <= s->skipped)
     {
         // Blocked by a skipped mark of the same class.
+        s->skipped = trail;
         Skip(s, k);
         return true;
     }
@@ -382,6 +400,7 @@ MLOC_NODISCARD static bool Step(CollationIterator* it, const CollationRoot* r, u
     g->text[g->length] = c;
     g->at[g->length] = at;
     g->classes[g->length] = k;
+    g->trails[g->length] = trail;
     g->from[g->length++] = i;
     bool exact = false;
     uint32_t entry = 0;
@@ -405,6 +424,7 @@ MLOC_NODISCARD static bool Step(CollationIterator* it, const CollationRoot* r, u
         // Back to the first code point past the longest entry matched.
         uint32_t first = s->best.length;
         k = g->classes[first];
+        trail = g->trails[first];
         at = g->at[first];
         *index = g->from[first] + 1;
         g->length = first;
@@ -414,7 +434,7 @@ MLOC_NODISCARD static bool Step(CollationIterator* it, const CollationRoot* r, u
         s->stop = at;
         return false;
     }
-    s->skipped = k;
+    s->skipped = trail;
     Skip(s, k);
     return true;
 }
@@ -671,7 +691,7 @@ bool mlocCollationNextElementAt(CollationIterator* it, uint64_t* elementOut, uin
     }
     *lowOut = it->upcomingFrom[0];
     (void)mlocCollationNextElement(it, elementOut);
-    it->high = Upcoming(it, 0) ? it->upcomingFrom[0] : (uint32_t)it->nfd.length;
+    it->high = Upcoming(it, 0) ? it->upcomingFrom[0] : (uint32_t)it->source.text.length;
     *highOut = it->high;
     return true;
 }

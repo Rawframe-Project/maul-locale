@@ -90,7 +90,7 @@ uint64_t mlocSearchNextElement(SearchElements* e, uint32_t* lowOut, uint32_t* hi
             return processed;
         }
     }
-    *lowOut = e->base + (uint32_t)e->it.nfd.length;
+    *lowOut = e->base + (uint32_t)e->it.source.text.length;
     *highOut = *lowOut;
     return searchEnd;
 }

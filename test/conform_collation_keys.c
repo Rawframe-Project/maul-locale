@@ -7,7 +7,9 @@
 // form's strings keyed too), its tag (the file's locale, -u-co and the
 // type's BCP 47 name) under four sets of options (none; kf upper; ka
 // shifted with ks level4; kc), and the file's locale alone for its default
-// type, with the strings the type's rules name and a fixed list of probes.
+// type, with the strings the type's rules name (NFD), each one's NFC where
+// it differs (read as it is, as FCD, through the canonical closure), and
+// a fixed list of probes.
 // --queries writes the tags and strings as the oracle reads them; --keys
 // writes each string's key in hex, as the oracle writes ICU4C's; alone it
 // prints how many keys it made and a hash of them, and with --expect it
@@ -24,6 +26,7 @@
 
 #include "maul-locale/collate.h"
 #include "maul-locale/data.h"
+#include "maul-unicode/normalize.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,11 +56,35 @@ static bool s_queriesOnly;
 
 // Code points every tag also reads: letters CLDR's tailorings move,
 // case pairs, marks, digits, spaces and punctuation, other scripts.
-static const uint32_t s_probes[][4] = {
+static const uint32_t s_probes[][8] = {
     // A contraction's discontiguous rule after a code point that matched
     // no entry itself (bs's d z caron).
     {'d', 'z', 0x323, 0x30C},
     {'D', 'Z', 0x323, 0x30C},
+    // Text read as it is where it is FCD and normalized where it is not:
+    // composites before marks in and out of order, marks out of order, a
+    // run of marks, composites of three and four code points, a mark that
+    // decomposes, singletons, a Tibetan composite vowel alone and after a
+    // letter, Hangul as a syllable and as jamo.
+    {0xE4, 0x323},
+    {0xC5, 0x301},
+    {0x1EA0, 0x302},
+    {'a', 0x301, 0x323},
+    {'a', 0x323, 0x302, 0x301, 0x300, 0x328, 0x327, 0x316},
+    {0x1E09},
+    {'c', 0x327, 0x301},
+    {'u', 0x344},
+    {0x1D15E},
+    {0x2126},
+    {0x212B},
+    {0xF900},
+    {0xF73},
+    {0xF40, 0xF73, 0xF74},
+    {0xF40, 0xF71, 0xF72},
+    {0xF40, 0xF81},
+    {0xD4DB},
+    {0x1112, 0x1175, 0x11C2},
+    {0xAC00, 0x11A8},
     {'a'},
     {'A'},
     {0xE4},
@@ -203,7 +230,7 @@ static void Tag(const char* tag)
     for (size_t i = 0; i < sizeof(s_probes) / sizeof(s_probes[0]); i++)
     {
         size_t length = 0;
-        while (length < 4 && s_probes[i][length] != 0)
+        while (length < sizeof(s_probes[0]) / sizeof(s_probes[0][0]) && s_probes[i][length] != 0)
         {
             length++;
         }
@@ -288,7 +315,52 @@ static void* Grow(void* items, size_t* capacity, size_t needed, size_t size)
     return grown;
 }
 
-// A query line's code points, as the type's next string.
+static void Append(const uint32_t* points, size_t length)
+{
+    s_starts = Grow(s_starts, &s_startCapacity, s_count + 2, sizeof *s_starts);
+    s_starts[s_count] = s_pointCount;
+    for (size_t i = 0; i < length; i++)
+    {
+        s_points = Grow(s_points, &s_pointCapacity, s_pointCount + 1, sizeof *s_points);
+        s_points[s_pointCount++] = points[i];
+    }
+    s_count += length > 0;
+    s_starts[s_count] = s_pointCount;
+}
+
+// A string's NFC, as the type's next string, when it differs.
+static void AddNfc(const uint32_t* points, size_t length)
+{
+    char utf8[maxString * 4];
+    char nfc[maxString * 4];
+    size_t n = Utf8(points, length, utf8);
+    size_t needed = 0;
+    if (muniNormalize(utf8, n, muni_nfc, muni_convertReplace, nfc, sizeof(nfc), &needed).status !=
+        muni_success)
+    {
+        return;
+    }
+    uint32_t composed[maxString];
+    size_t count = 0;
+    for (size_t i = 0; i < needed && count < maxString;)
+    {
+        unsigned char lead = (unsigned char)nfc[i];
+        size_t extra = lead < 0x80 ? 0 : lead < 0xE0 ? 1 : lead < 0xF0 ? 2 : 3;
+        uint32_t c = extra == 0 ? lead : lead & (0x3Fu >> extra);
+        for (size_t k = 1; k <= extra; k++)
+        {
+            c = c << 6 | ((unsigned char)nfc[i + k] & 0x3F);
+        }
+        composed[count++] = c;
+        i += 1 + extra;
+    }
+    if (count != length || memcmp(composed, points, count * sizeof *points) != 0)
+    {
+        Append(composed, count);
+    }
+}
+
+// A query line's code points, as the type's next string, then its NFC.
 static void Read(const char* line)
 {
     s_starts = Grow(s_starts, &s_startCapacity, s_count + 2, sizeof *s_starts);
@@ -309,6 +381,12 @@ static void Read(const char* line)
     }
     s_count += length > 0;
     s_starts[s_count] = s_pointCount;
+    if (length > 0)
+    {
+        uint32_t copy[maxString];
+        memcpy(copy, s_points + s_starts[s_count - 1], length * sizeof *copy);
+        AddNfc(copy, length);
+    }
 }
 
 int main(int argc, char** argv)

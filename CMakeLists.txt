@@ -150,6 +150,7 @@ add_library(maul-locale ${MAUL_LIBRARY_KIND}
     src/message_table.c
     src/message_text.c
     src/nfd_stream.c
+    src/fcd_stream.c
     src/collation_index.c
     src/collation_tables.c
     src/collation_iterator.c
@@ -1011,7 +1012,8 @@ if(MAUL_LOCALE_BUILD_TESTS)
     # Tailored locales' public sort keys against ICU4C, which the cldr CI job
     # runs on the builder's queries.
     add_executable(conform_collation_keys test/conform_collation_keys.c)
-    target_link_libraries(conform_collation_keys PRIVATE maul-locale)
+    # maul-unicode's NFC, for each string's composed form.
+    target_link_libraries(conform_collation_keys PRIVATE maul-locale maul-unicode::maul-unicode)
     maul_apply_flags(conform_collation_keys)
     if(NOT MAUL_LOCALE_BUILD_SHARED)
         add_executable(conform_zones test/conform_zones.c)
