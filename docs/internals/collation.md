@@ -45,7 +45,7 @@ Every collation type of every CLDR locale is built in CI and its answers compare
 
 ## Sort keys
 
-Keys are ICU4C's bytes for every text and option (`collation_key.c`): compressed primaries, common-weight runs, the case level in nibbles, backwards secondaries reversed per segment, the identical level as BOCSU over the NFD. Nothing is buffered: each level reads the text again and writes into the caller's bytes, a backwards segment reversed in place. When the room is too small the length is still counted.
+Keys are ICU4C's bytes for every text and option (`collation_key.c`): compressed primaries, common-weight runs, the case level in nibbles, backwards secondaries reversed per segment, the identical level as BOCSU over the NFD. Each level writes into the caller's bytes, a backwards segment reversed in place. The first pass keeps up to 128 of the text's elements on the stack, and the later levels read them back. A text with more elements is read again for each level, so nothing is allocated. When the room is too small the length is still counted.
 
 The collation version is an XXH64 of the root unit's bytes seeded with the key format, joined by the tailoring's hash, computed when the collator is made. Any change to the data the collator reads changes it; the options do not, as in ICU, since the caller keeps them with the keys.
 

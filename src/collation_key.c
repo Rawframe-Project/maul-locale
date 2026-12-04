@@ -77,15 +77,28 @@ static void Put32(Sink* s, uint32_t w)
     }
 }
 
+enum
+{
+    // The elements the first pass keeps for the later ones: a text that
+    // has more is read again for each level.
+    keyCachedElements = 128,
+};
+
 // The elements of one level's pass, as ICU's loop takes them: shifted
 // variable elements given apart, the primary ignorables after them left
-// out, and noElement once at the end.
+// out, and noElement once at the end. The first pass keeps the elements
+// it reads, and a later pass reads them back when they all fit.
 typedef struct Stream
 {
     CollationIterator it;
     const CollationSettings* settings;
     bool ended;
     bool afterVariable;
+    bool replaying;
+    bool overflowed;
+    uint32_t cachedCount;
+    uint32_t cachedAt;
+    uint64_t cached[keyCachedElements];
 } Stream;
 
 static void Open(Stream* s, const CollationRoot* root, const CollationSettings* settings,
@@ -98,6 +111,53 @@ static void Open(Stream* s, const CollationRoot* root, const CollationSettings* 
     s->settings = settings;
     s->ended = false;
     s->afterVariable = false;
+    s->replaying = false;
+    s->overflowed = false;
+    s->cachedCount = 0;
+}
+
+// A later level's pass: the kept elements read back, or the text read
+// again when they did not fit.
+static void Reopen(Stream* s, const CollationRoot* root, const CollationSettings* settings,
+                   NfdText text)
+{
+    if (s->overflowed)
+    {
+        Open(s, root, settings, text);
+        s->overflowed = true;
+        return;
+    }
+    s->ended = false;
+    s->afterVariable = false;
+    s->replaying = true;
+    s->cachedAt = 0;
+}
+
+// The next element of the text, kept or read; false at its end.
+MLOC_NODISCARD static bool Element(Stream* s, uint64_t* elementOut)
+{
+    if (s->replaying)
+    {
+        if (s->cachedAt == s->cachedCount)
+        {
+            return false;
+        }
+        *elementOut = s->cached[s->cachedAt++];
+        return true;
+    }
+    if (!mlocCollationNextElement(&s->it, elementOut))
+    {
+        return false;
+    }
+    if (s->cachedCount < keyCachedElements)
+    {
+        s->cached[s->cachedCount++] = *elementOut;
+    }
+    else
+    {
+        s->overflowed = true;
+    }
+    return true;
 }
 
 // The next element and whether it is variable; false after noElement.
@@ -110,7 +170,7 @@ MLOC_NODISCARD static bool Next(Stream* s, uint64_t* elementOut, bool* variable)
             return false;
         }
         uint64_t e = 0;
-        if (!mlocCollationNextElement(&s->it, &e))
+        if (!Element(s, &e))
         {
             s->ended = true;
             e = noElement;
@@ -583,7 +643,7 @@ size_t mlocCollationSortKeyText(const CollationRoot* root, const CollationSettin
             continue;
         }
         Put(&sink, levelSeparator);
-        Open(&st, root, settings, text);
+        Reopen(&st, root, settings, text);
         passes[i](&st, &sink);
         // Each level but the case level ends with noElement's 01, which
         // ICU leaves out.
