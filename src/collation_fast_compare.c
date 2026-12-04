@@ -56,6 +56,16 @@ typedef struct Side
     uint32_t pair;
 } Side;
 
+// The readers and the first level's step, inlined into each loop so that
+// both sides stay in registers: as separate calls each character stored
+// and loaded them again (and the address of a read's end taken made GCC
+// guard each call's stack).
+#if defined(_MSC_VER) && !defined(__clang__)
+#define MLOC_HOT static __forceinline
+#else
+#define MLOC_HOT __attribute__((always_inline)) static inline
+#endif
+
 static uint32_t Word(const uint8_t* words, uint32_t index)
 {
     return mlocFastLatinWord(words, index);
@@ -70,15 +80,15 @@ enum
     readOther = fastLatinChars + 1,
 };
 
-// The index in the table of the UTF-8 character at the reader, after
-// which *next is: readMerge, readMax, or readOther for one the table
-// does not hold or bytes that are not UTF-8.
-static int32_t ReadUtf8(const Side* x, size_t* next)
+// The index in the table of the UTF-8 character at the reader, which it
+// reads past: readMerge, readMax, or readOther for one the table does
+// not hold or bytes that are not UTF-8.
+MLOC_HOT int32_t ReadUtf8(Side* x)
 {
     MLOC_ASSERT(x->at < x->length);
     size_t i = x->at;
     uint32_t c = x->s[i++];
-    *next = i;
+    x->at = i;
     if (c <= 0x7F)
     {
         return (int32_t)c;
@@ -86,14 +96,14 @@ static int32_t ReadUtf8(const Side* x, size_t* next)
     if (c >= 0xC2 && c <= fastLatinMaxUtf8Lead && i != x->length && x->s[i] >= 0x80 &&
         x->s[i] <= 0xBF)
     {
-        *next = i + 1;
+        x->at = i + 1;
         return (int32_t)(((c - 0xC2) << 6) + x->s[i]);
     }
     if (i + 1 < x->length)
     {
         uint32_t t1 = x->s[i];
         uint32_t t2 = x->s[i + 1];
-        *next = i + 2;
+        x->at = i + 2;
         if (c == 0xE2 && t1 == 0x80 && t2 >= 0x80 && t2 <= 0xBF)
         {
             return (int32_t)(fastLatinLimit - 0x80 + t2);
@@ -108,11 +118,10 @@ static int32_t ReadUtf8(const Side* x, size_t* next)
 
 // ReadUtf8 for a UTF-16 unit: a lone surrogate is a character the table
 // does not hold, as U+FFFD is.
-static int32_t ReadUtf16(const Side* x, size_t* next)
+MLOC_HOT int32_t ReadUtf16(Side* x)
 {
     MLOC_ASSERT(x->at < x->length);
-    uint32_t c = x->u[x->at];
-    *next = x->at + 1;
+    uint32_t c = x->u[x->at++];
     return c <= fastLatinMax ? (int32_t)c
            : c - fastPunctStart < fastPunctLimit - fastPunctStart
                ? (int32_t)(c - fastPunctStart + fastLatinLimit)
@@ -121,9 +130,9 @@ static int32_t ReadUtf16(const Side* x, size_t* next)
                          : readOther;
 }
 
-static int32_t Read(const Side* x, size_t* next)
+MLOC_HOT int32_t Read(Side* x)
 {
-    return x->utf16 ? ReadUtf16(x, next) : ReadUtf8(x, next);
+    return x->utf16 ? ReadUtf16(x) : ReadUtf8(x);
 }
 
 // The mini CE of what a reader gave.
@@ -139,7 +148,7 @@ static uint32_t MiniOf(const uint8_t* words, int32_t index)
 // contraction's result for the character after it (which it then
 // takes) or its default; a bail-out where the list says so or the next
 // character is not in the table.
-static uint32_t NextPair(const uint8_t* words, uint32_t mini, Side* x)
+MLOC_HOT uint32_t NextPair(const uint8_t* words, uint32_t mini, Side* x)
 {
     if (mini >= fastMinLong || mini < fastContraction)
     {
@@ -152,8 +161,8 @@ static uint32_t NextPair(const uint8_t* words, uint32_t mini, Side* x)
     }
     if (x->at != x->length)
     {
-        size_t next = 0;
-        int32_t c2 = Read(x, &next);
+        size_t at = x->at;
+        int32_t c2 = Read(x);
         if (c2 > fastLatinChars)
         {
             return fastBailOut;
@@ -171,7 +180,10 @@ static uint32_t NextPair(const uint8_t* words, uint32_t mini, Side* x)
         if (c == c2)
         {
             index = i;
-            x->at = next;
+        }
+        else
+        {
+            x->at = at;
         }
     }
     uint32_t length = Word(words, index) >> fastContractionLengthShift;
@@ -306,7 +318,7 @@ MLOC_NODISCARD static bool HoldsDigit(const FastLatinOptions* o, uint32_t pair)
 
 // The first level's next pair of primaries, reading and checking each
 // character; false to bail out.
-MLOC_NODISCARD static bool NextPrimaries(const FastLatinOptions* o, Side* x)
+MLOC_NODISCARD MLOC_HOT bool NextPrimaries(const FastLatinOptions* o, Side* x)
 {
     while (x->pair == 0)
     {
@@ -315,9 +327,7 @@ MLOC_NODISCARD static bool NextPrimaries(const FastLatinOptions* o, Side* x)
             x->pair = fastEndOfString;
             return true;
         }
-        size_t next = 0;
-        int32_t index = Read(x, &next);
-        x->at = next;
+        int32_t index = Read(x);
         if (index >= '0' && index <= '9' && o->digitsBail)
         {
             return false;
@@ -345,7 +355,7 @@ MLOC_NODISCARD static bool NextPrimaries(const FastLatinOptions* o, Side* x)
 }
 
 // A later level's next pair of weights.
-static void NextWeights(const FastLatinOptions* o, Level level, Side* x)
+MLOC_HOT void NextWeights(const FastLatinOptions* o, Level level, Side* x)
 {
     while (x->pair == 0)
     {
@@ -354,9 +364,7 @@ static void NextWeights(const FastLatinOptions* o, Level level, Side* x)
             x->pair = fastEndOfString;
             return;
         }
-        size_t next = 0;
-        int32_t index = Read(x, &next);
-        x->at = next;
+        int32_t index = Read(x);
         uint32_t mini = MiniOf(o->words, index);
         if (mini < fastMinLong)
         {
@@ -399,52 +407,77 @@ static int Order(const FastLatinOptions* o, Level level, uint32_t a, uint32_t b)
     return a < b ? -1 : 1;
 }
 
-// One level over both texts: -1, 0, 1 or fastLatinBail.
+enum
+{
+    // What Decided gives when the level reads on.
+    readOn = 2,
+};
+
+// The sides' current pairs compared: -1, 0, 1 or fastLatinBail when the
+// level is decided, else readOn with what is left of each pair.
+MLOC_HOT int Decided(const FastLatinOptions* o, Level level, Side* x, Side* y)
+{
+    if (x->pair == y->pair)
+    {
+        if (x->pair == fastEndOfString)
+        {
+            return 0;
+        }
+        x->pair = 0;
+        y->pair = 0;
+        return readOn;
+    }
+    uint32_t a = x->pair & 0xFFFF;
+    uint32_t b = y->pair & 0xFFFF;
+    if (a != b)
+    {
+        return Order(o, level, a, b);
+    }
+    if (x->pair == fastEndOfString)
+    {
+        return 0;
+    }
+    x->pair >>= 16;
+    y->pair >>= 16;
+    return readOn;
+}
+
+// The first level over both texts: -1, 0, 1 or fastLatinBail.
+static int ComparePrimaries(const FastLatinOptions* o, Side x, Side y)
+{
+    for (;;)
+    {
+        if (!NextPrimaries(o, &x) || !NextPrimaries(o, &y))
+        {
+            return fastLatinBail;
+        }
+        int order = Decided(o, levelPrimary, &x, &y);
+        if (order != readOn)
+        {
+            return order;
+        }
+    }
+}
+
+// A later level over both texts: -1, 0, 1 or fastLatinBail.
 static int CompareLevel(const FastLatinOptions* o, Level level, Side x, Side y)
 {
     for (;;)
     {
-        if (level == levelPrimary)
+        NextWeights(o, level, &x);
+        NextWeights(o, level, &y);
+        int order = Decided(o, level, &x, &y);
+        if (order != readOn)
         {
-            if (!NextPrimaries(o, &x) || !NextPrimaries(o, &y))
-            {
-                return fastLatinBail;
-            }
+            return order;
         }
-        else
-        {
-            NextWeights(o, level, &x);
-            NextWeights(o, level, &y);
-        }
-        if (x.pair == y.pair)
-        {
-            if (x.pair == fastEndOfString)
-            {
-                return 0;
-            }
-            x.pair = 0;
-            y.pair = 0;
-            continue;
-        }
-        uint32_t a = x.pair & 0xFFFF;
-        uint32_t b = y.pair & 0xFFFF;
-        if (a != b)
-        {
-            return Order(o, level, a, b);
-        }
-        if (x.pair == fastEndOfString)
-        {
-            return 0;
-        }
-        x.pair >>= 16;
-        y.pair >>= 16;
     }
 }
 
 // Both texts through every level the options ask for.
 static int CompareSides(const FastLatinOptions* options, Side x, Side y)
 {
-    int order = CompareLevel(options, levelPrimary, x, y);
+    int order = ComparePrimaries(options, x, y);
     if (order == 0 && options->strength >= collationSecondary)
     {
         order = CompareLevel(options, levelSecondary, x, y);
