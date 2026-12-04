@@ -11,9 +11,16 @@
 void mlocSearchElementsStart(SearchElements* e, const CollationRoot* root,
                              const CollationSettings* settings, NfdText text)
 {
-    *e = (SearchElements){.strength = settings->strength,
-                          .shifted = settings->shifted,
-                          .variableTop = settings->variableTop};
+    // Field by field: the iterator's start sets each field it reads before
+    // writing, and clearing the whole struct (its 2 KB iterator) on each
+    // start was most of a search's time, as it was the compare's.
+    e->strength = settings->strength;
+    e->shifted = settings->shifted;
+    e->variableTop = settings->variableTop;
+    e->afterShifted = false;
+    e->otherHalf = 0;
+    e->otherAt = 0;
+    e->base = 0;
     mlocCollationIteratorStartText(&e->it, root, text);
     e->it.tailoring = settings->tailoring;
     e->it.han = settings->han;
