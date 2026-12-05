@@ -5,6 +5,43 @@ Added, Changed, Fixed, Removed and Security. The project uses
 [Semantic Versioning](https://semver.org/). Before 1.0.0, any release
 may change the API, the ABI and every data format.
 
+## [0.13.0](https://github.com/Rawframe-Project/maul-locale/compare/v0.12.3...v0.13.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* **collate:** text is now read as ICU4C reads it with normalization on, instead of always as its NFD. For the few strings the data's canonical closure leaves out, as ICU4C's does (975 in bo, lt, se, vi and zh's unihan type among the strings checked), sort keys and orders change to ICU4C's. Rebuild sort keys stored from such text.
+* **generator:** the data format is 0x80000007. Data files of earlier versions are refused, so take the data files of this release with it. Orders and sort keys do not change.
+* **collate:** text where a contraction's discontiguous rule ran past a code point that matched no entry, or grew through one after a skipped mark (bs's d z U+0323 U+030C), now compares and keys as ICU4C does, so stored sort keys of such text change. Rebuild sort keys stored from such text.
+
+### Added
+
+* **generator:** write the canonical closure into the collation data ([#550](https://github.com/Rawframe-Project/maul-locale/issues/550)) ([725f8b2](https://github.com/Rawframe-Project/maul-locale/commit/725f8b2b3f93fee4933e1a38c9d5a5af5d641d57))
+
+
+### Fixed
+
+* **collate:** extend a discontiguous contraction only from an entry ([#548](https://github.com/Rawframe-Project/maul-locale/issues/548)) ([ed43a0a](https://github.com/Rawframe-Project/maul-locale/commit/ed43a0a514fba9fe3966c789e262feba58d9d825))
+
+
+### Changed
+
+* **collate:** answer equal at once for texts of the same bytes ([#544](https://github.com/Rawframe-Project/maul-locale/issues/544)) ([59adaf4](https://github.com/Rawframe-Project/maul-locale/commit/59adaf4a718804890c95c63b6bdda90fd567786c))
+* **collate:** decode Han and three-byte UTF-8 in the NFD stream ([#542](https://github.com/Rawframe-Project/maul-locale/issues/542)) ([a94d22a](https://github.com/Rawframe-Project/maul-locale/commit/a94d22aa61bfd324db0a466b1274803002b8d943))
+* **collate:** find a compare's identical prefix faster ([#554](https://github.com/Rawframe-Project/maul-locale/issues/554)) ([18ebe27](https://github.com/Rawframe-Project/maul-locale/commit/18ebe27e07caae517b59c577e3f83fa053c04634))
+* **collate:** keep a sort key's elements for its later levels ([#552](https://github.com/Rawframe-Project/maul-locale/issues/552)) ([2f18c6d](https://github.com/Rawframe-Project/maul-locale/commit/2f18c6d8d15bbcaad827b4cf7b33af00b60b8e14))
+* **collate:** keep the fast Latin compare's sides in registers ([#553](https://github.com/Rawframe-Project/maul-locale/issues/553)) ([3584064](https://github.com/Rawframe-Project/maul-locale/commit/35840642455c3968af9ab9f40dbfd971cde70e8c))
+* **collate:** look up small code points' unsafe ranges from the first ([#545](https://github.com/Rawframe-Project/maul-locale/issues/545)) ([eadc06e](https://github.com/Rawframe-Project/maul-locale/commit/eadc06e4975fa7be8f99bddcfafa5164ce292487))
+* **collate:** read FCD text as it is, as ICU4C's FCD iterators do ([#551](https://github.com/Rawframe-Project/maul-locale/issues/551)) ([1c4a5a1](https://github.com/Rawframe-Project/maul-locale/commit/1c4a5a16f0debf326227530ca60835a078d3eb0b))
+* **collate:** read the next code point without the lookahead ([#559](https://github.com/Rawframe-Project/maul-locale/issues/559)) ([088adea](https://github.com/Rawframe-Project/maul-locale/commit/088adea9e43287234d0d049cbf019006de00c1d5))
+* **collate:** skip the fast compare for text that starts past its table ([#543](https://github.com/Rawframe-Project/maul-locale/issues/543)) ([d6383bb](https://github.com/Rawframe-Project/maul-locale/commit/d6383bbdf38db63ff664dafba562cd461d95d1f0))
+* **collate:** walk a locale's collation chain once ([#540](https://github.com/Rawframe-Project/maul-locale/issues/540)) ([c990fb4](https://github.com/Rawframe-Project/maul-locale/commit/c990fb43c3f8f18007e3faa11d819967f1c5f3b8))
+* **data:** skip a source whose kinds do not reach the one looked up ([#562](https://github.com/Rawframe-Project/maul-locale/issues/562)) ([03d324f](https://github.com/Rawframe-Project/maul-locale/commit/03d324fbc2e89d1f05a1650410a00599ac9af2a2))
+* **locale:** check a locale's empty bytes eight at a time ([#557](https://github.com/Rawframe-Project/maul-locale/issues/557)) ([526fc6b](https://github.com/Rawframe-Project/maul-locale/commit/526fc6b922d94159f1435ad43137149b3fc7f743))
+* **number:** write plain integers and empty affixes without calls ([#561](https://github.com/Rawframe-Project/maul-locale/issues/561)) ([068fcc2](https://github.com/Rawframe-Project/maul-locale/commit/068fcc29f663a024ea1e04fb0e8226266544d656))
+* **plural:** make a formatter's plural rules without checking again ([#560](https://github.com/Rawframe-Project/maul-locale/issues/560)) ([8e39e8c](https://github.com/Rawframe-Project/maul-locale/commit/8e39e8c17f3a1eb2aeb4cd619aaa567e048ca4e2))
+* **search:** stop clearing a find's 8 KB ring on every call ([#555](https://github.com/Rawframe-Project/maul-locale/issues/555)) ([6461ab8](https://github.com/Rawframe-Project/maul-locale/commit/6461ab82a91af4751304b456c4e0a044c961b33e))
+
 ## [0.12.3](https://github.com/Rawframe-Project/maul-locale/compare/v0.12.2...v0.12.3) (2026-11-05)
 
 ### Fixed
