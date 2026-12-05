@@ -98,6 +98,13 @@ mlocResult mlocInitPluralRules(const mlocDataSet* data, const mlocLocale* locale
     {
         return mloc_errorInvalid;
     }
+    return mlocMakePluralRules(data, locale, type, rulesOut);
+}
+
+mlocResult mlocMakePluralRules(const mlocDataSet* data, const mlocLocale* locale,
+                               mlocPluralType type, mlocPluralRules* rulesOut)
+{
+    MLOC_ASSERT(type == mloc_pluralCardinal || type == mloc_pluralOrdinal);
     DataSpan unit;
     bool fellBack = false;
     DataView view;

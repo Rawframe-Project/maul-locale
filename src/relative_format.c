@@ -111,7 +111,7 @@ mlocResult mlocInitRelativeFormatter(const mlocDataSet* data, const mlocLocale* 
                                                   &n->compactTable, &n->compactPatterns)
                             : mlocInitNumberCore(&n->core, data, locale, mloc_numberDecimal);
     mlocPluralRules rules;
-    if (result < 0 || mlocInitPluralRules(data, locale, mloc_pluralCardinal, &rules) < 0)
+    if (result < 0 || mlocMakePluralRules(data, locale, mloc_pluralCardinal, &rules) < 0)
     {
         return result < 0 ? result : mloc_errorNotFound;
     }
