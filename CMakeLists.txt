@@ -200,6 +200,7 @@ add_library(maul-locale ${MAUL_LIBRARY_KIND}
     src/number_format.c
     src/number_parse.c
     src/number_precision.c
+    src/number_trim.c
     src/parse_currency.c
     src/parse_match.c
     src/plural.c
