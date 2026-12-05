@@ -132,7 +132,7 @@ static mlocResult Load(DurationFormat* f, const mlocDataSet* data, const mlocLoc
     }
     r = r == mloc_success ? mlocInitNumberCore(&f->formatter.core, data, locale, mloc_numberDecimal)
                           : r;
-    if (r >= 0 && mlocInitPluralRules(data, locale, mloc_pluralCardinal, &f->rules) < 0)
+    if (r >= 0 && mlocMakePluralRules(data, locale, mloc_pluralCardinal, &f->rules) < 0)
     {
         r = mloc_errorNotFound;
     }

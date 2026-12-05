@@ -398,7 +398,7 @@ mlocResult mlocInitCurrencyFormatter(const mlocDataSet* data, const mlocLocale* 
     if (name)
     {
         LongNameOuter(&c.outer, &texts, &names);
-        if (mlocInitPluralRules(data, locale, mloc_pluralCardinal, &c.outer.rules) < 0)
+        if (mlocMakePluralRules(data, locale, mloc_pluralCardinal, &c.outer.rules) < 0)
         {
             return mloc_errorNotFound;
         }

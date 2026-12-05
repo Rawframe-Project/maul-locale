@@ -167,7 +167,7 @@ mlocResult mlocInitUnitFormatter(const mlocDataSet* data, const mlocLocale* loca
     {
         return result;
     }
-    if (mlocInitPluralRules(data, locale, mloc_pluralCardinal, &u.rules) < 0)
+    if (mlocMakePluralRules(data, locale, mloc_pluralCardinal, &u.rules) < 0)
     {
         return mloc_errorNotFound;
     }

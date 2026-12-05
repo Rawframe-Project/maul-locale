@@ -14,6 +14,12 @@
 MLOC_NODISCARD bool mlocValidPlurals(const DataView* view, DataSpan payload);
 MLOC_NODISCARD bool mlocValidPluralRanges(const DataView* view, DataSpan payload);
 
+// mlocInitPluralRules for a data set and a locale the caller has checked
+// (mlocValidDataSet, mlocLocaleValid), as a formatter does when it is
+// made, and a type it names.
+mlocResult mlocMakePluralRules(const mlocDataSet* data, const mlocLocale* locale,
+                               mlocPluralType type, mlocPluralRules* rulesOut);
+
 // The index of a locale's rule set of a type, as mlocInitPluralRules
 // finds it, for a part that keeps only the index.
 mlocResult mlocFindPluralRule(const mlocDataSet* data, const mlocLocale* locale,
