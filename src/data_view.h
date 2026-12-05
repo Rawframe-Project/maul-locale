@@ -110,6 +110,11 @@ MLOC_NODISCARD bool mlocDataSetHasKind(const mlocDataSet* set, uint32_t kind);
 // Whether a source holds a unit of a kind.
 MLOC_NODISCARD bool mlocDataHasKind(const DataView* view, uint32_t kind);
 
+// Whether a kind lies between a source's first and last units' kinds:
+// false means it holds none, which costs no search. Most files hold the
+// kinds of one component, so most kinds lie outside most files.
+MLOC_NODISCARD bool mlocDataKindInRange(const DataView* view, uint32_t kind);
+
 // The first source of a set with a unit of the kind for the locale id
 // (null for a unit of no locale), or false.
 MLOC_NODISCARD bool mlocFindDataSetUnit(const mlocDataSet* set, uint32_t kind, const char* id,
