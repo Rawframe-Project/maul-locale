@@ -363,6 +363,15 @@ bool mlocFindDataLocale(const DataView* view, const char* id, size_t length, uin
     return false;
 }
 
+// The units sort by kind (checked when the data was opened), so a kind
+// outside the first's and the last's has no unit.
+MLOC_NODISCARD static inline bool KindInRange(const DataView* view, uint32_t kind)
+{
+    const uint8_t* units = view->bytes + dataHeaderSize;
+    return view->unitCount > 0 && mlocLoad32(units) <= kind &&
+           kind <= mlocLoad32(units + (size_t)(view->unitCount - 1) * dataUnitSize);
+}
+
 // The search of a unit table, taking the view's two fields by value so
 // that the set's loop keeps them in registers; where the key is, or on a
 // miss where it would be.
@@ -429,8 +438,17 @@ bool mlocFindDataUnitOrKind(const DataView* view, uint32_t kind, uint32_t locale
     return false;
 }
 
+bool mlocDataKindInRange(const DataView* view, uint32_t kind)
+{
+    return KindInRange(view, kind);
+}
+
 MLOC_NODISCARD static inline bool HasKind(const DataView* view, uint32_t kind)
 {
+    if (!KindInRange(view, kind))
+    {
+        return false;
+    }
     // The first unit at or after the kind's first key.
     uint32_t low = 0;
     uint32_t high = view->unitCount;
@@ -485,7 +503,7 @@ MLOC_NODISCARD static bool FindLocaleUnit(const mlocDataSet* set, uint32_t kind,
             continue;
         }
         uint32_t locale = dataNoLocale;
-        if (mlocFindDataLocale(&view, id, length, &locale) &&
+        if (KindInRange(&view, kind) && mlocFindDataLocale(&view, id, length, &locale) &&
             FindUnit(view.bytes, view.unitCount, kind, locale, spanOut))
         {
             return true;
@@ -516,7 +534,8 @@ bool mlocFindDataSetUnitAt(const mlocDataSet* set, uint32_t kind, size_t* source
         {
             continue;
         }
-        if (FindUnitAt(view.bytes, view.unitCount, kind, dataNoLocale, spanOut, indexOut))
+        if (KindInRange(&view, kind) &&
+            FindUnitAt(view.bytes, view.unitCount, kind, dataNoLocale, spanOut, indexOut))
         {
             *sourceOut = i;
             return true;
@@ -540,7 +559,8 @@ bool mlocFindDataSetUnit(const mlocDataSet* set, uint32_t kind, const char* id, 
         {
             continue;
         }
-        if (FindUnit(view.bytes, view.unitCount, kind, dataNoLocale, spanOut))
+        if (KindInRange(&view, kind) &&
+            FindUnit(view.bytes, view.unitCount, kind, dataNoLocale, spanOut))
         {
             return true;
         }

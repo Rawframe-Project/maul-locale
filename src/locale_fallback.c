@@ -584,7 +584,7 @@ bool mlocVisitLocaleUnits(const mlocDataSet* data, mlocComponent component, uint
             uint32_t index = 0;
             DataSpan span;
             bool none = false;
-            if ((s < 32 && (without >> s & 1) != 0) ||
+            if ((s < 32 && (without >> s & 1) != 0) || !mlocDataKindInRange(&view, kind) ||
                 !mlocFindDataLocale(&view, w.key, w.length, &index))
             {
                 continue;
