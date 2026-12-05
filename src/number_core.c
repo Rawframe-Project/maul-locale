@@ -16,6 +16,7 @@
 #include "locale_keyword.h"
 #include "number_compact.h"
 #include "number_data.h"
+#include "number_trim.h"
 
 #include <string.h>
 
@@ -497,19 +498,30 @@ static void Put(NumberWriter* w, uint32_t kind, const void* bytes, size_t length
     }
     else if (length > 0 && length <= w->capacity && w->length <= w->capacity - length)
     {
-        // A sign or a separator, a few bytes, costs less copied by hand
-        // than a call.
-        if (length <= 4)
+        // A sign, a separator or a short literal costs less copied by
+        // hand than a call: two overlapping words cover 4 to 16 bytes.
+        char* to = w->buffer + w->length;
+        if (length < 4)
         {
             const uint8_t* from = bytes;
             for (size_t i = 0; i < length; i++)
             {
-                w->buffer[w->length + i] = (char)from[i];
+                to[i] = (char)from[i];
             }
+        }
+        else if (length <= 8)
+        {
+            memcpy(to, bytes, 4);
+            memcpy(to + length - 4, (const uint8_t*)bytes + length - 4, 4);
+        }
+        else if (length <= 16)
+        {
+            memcpy(to, bytes, 8);
+            memcpy(to + length - 8, (const uint8_t*)bytes + length - 8, 8);
         }
         else
         {
-            memcpy(w->buffer + w->length, bytes, length);
+            memcpy(to, bytes, length);
         }
     }
     Count(w, length);
@@ -551,57 +563,6 @@ static void PutSymbol(NumberWriter* w, const NumberCore* c, NumberSymbol symbol,
     Put(w, kind, text, c->symbolLength[symbol]);
 }
 
-// Whether a code point is one ICU trims from the ends of a unit or
-// compact field: [[:Zs:][\u0009][:Bidi_Control:][:Variation_Selector:]]
-// (its default ignorables).
-MLOC_NODISCARD static bool Ignorable(uint32_t c)
-{
-    return c == 0x09 || c == 0x20 || c == 0xA0 || c == 0x061C || c == 0x1680 ||
-           (c >= 0x180B && c <= 0x180F && c != 0x180E) || (c >= 0x2000 && c <= 0x200A) ||
-           c == 0x200E || c == 0x200F || (c >= 0x202A && c <= 0x202F) || c == 0x205F ||
-           (c >= 0x2066 && c <= 0x2069) || c == 0x3000 || (c >= 0xFE00 && c <= 0xFE0F) ||
-           (c >= 0xE0100 && c <= 0xE01EF);
-}
-
-// The code point of the well-formed UTF-8 character at text, given its
-// length (1 to 4).
-static uint32_t Decode(const uint8_t* text, size_t length)
-{
-    MLOC_ASSERT(length >= 1 && length <= 4);
-    static const uint8_t s_leadMasks[5] = {0, 0x7F, 0x1F, 0x0F, 0x07};
-    uint32_t c = text[0] & s_leadMasks[length];
-    for (size_t i = 1; i < length; i++)
-    {
-        c = c << 6 | (text[i] & 0x3F);
-    }
-    return c;
-}
-
-// The length of the character at text, from its lead byte.
-static size_t CharAt(const uint8_t* text, size_t length)
-{
-    size_t n = text[0] < 0x80 ? 1 : text[0] < 0xE0 ? 2 : text[0] < 0xF0 ? 3 : 4;
-    return n <= length ? n : 0;
-}
-
-// The length of the ignorable at text, or 0.
-static size_t IgnorableAt(const uint8_t* text, size_t length)
-{
-    size_t n = length == 0 ? 0 : CharAt(text, length);
-    return n != 0 && Ignorable(Decode(text, n)) ? n : 0;
-}
-
-// The length of the ignorable ending text, or 0.
-static size_t IgnorableBefore(const uint8_t* text, size_t length)
-{
-    size_t n = 1;
-    while (n < 4 && n < length && (text[length - n] & 0xC0) == 0x80)
-    {
-        n++;
-    }
-    return n <= length && IgnorableAt(text + length - n, n) == n ? n : 0;
-}
-
 void mlocWriteTrimmed(NumberWriter* w, uint32_t kind, const uint8_t* text, size_t length)
 {
     // The ends matter only to the parts; the text is the same.
@@ -611,16 +572,8 @@ void mlocWriteTrimmed(NumberWriter* w, uint32_t kind, const uint8_t* text, size_
         return;
     }
     size_t lead = 0;
-    for (size_t n = IgnorableAt(text, length); n != 0; n = IgnorableAt(text + lead, length - lead))
-    {
-        lead += n;
-    }
     size_t trail = 0;
-    for (size_t n = IgnorableBefore(text + lead, length - lead); n != 0;
-         n = IgnorableBefore(text + lead, length - lead - trail))
-    {
-        trail += n;
-    }
+    mlocIgnorableEnds(text, length, &lead, &trail);
     Put(w, mloc_numberPartLiteral, text, lead);
     Put(w, kind, text + lead, length - lead - trail);
     Put(w, mloc_numberPartLiteral, text + length - trail, trail);
@@ -849,6 +802,27 @@ static inline uint8_t DigitIndexed(const mlocDecimal* d, int64_t index)
     return (uint64_t)index < d->count ? d->digits[index] : 0;
 }
 
+// Writes an integer without separators straight into the buffer, as most
+// counts and amounts are, when its digits are one byte each and it fits;
+// false otherwise, with nothing written.
+MLOC_NODISCARD static bool PutInteger(NumberWriter* w, const NumberCore* c, const mlocDecimal* d,
+                                      int64_t integers, bool grouped, bool point)
+{
+    if (grouped || point || d->fractionDigits != 0 || c->digitLength != 1 ||
+        (uint64_t)integers > w->capacity || w->length > w->capacity - (size_t)integers)
+    {
+        return false;
+    }
+    int64_t index = mlocTopPower(d) - (integers - 1);
+    char* to = w->buffer + w->length;
+    for (int64_t k = 0; k < integers; k++)
+    {
+        to[k] = (char)c->digits[(size_t)DigitIndexed(d, index + k) * numberDigitSize];
+    }
+    Count(w, (size_t)integers);
+    return true;
+}
+
 // PutDigits without a part function: the digits read in place and
 // copied a slot at a time (numberDigitSize bytes, the slot's length
 // kept) into chunks, the next group separator's power known ahead.
@@ -925,7 +899,10 @@ static void PutDigits(NumberWriter* w, const NumberCore* c, const mlocDecimal* d
     MLOC_ASSERT(!grouped || c->secondary > 0);
     if (w->parts == nullptr)
     {
-        PutDigitsPlain(w, c, d, integers, grouped, layout->point);
+        if (!PutInteger(w, c, d, integers, grouped, layout->point))
+        {
+            PutDigitsPlain(w, c, d, integers, grouped, layout->point);
+        }
         return;
     }
     for (int64_t power = integers - 1; power >= 0; power--)
@@ -952,6 +929,13 @@ static void PutEnd(NumberWriter* w, const NumberCore* c, NumberSign sign, bool p
                    const NumberLayout* layout)
 {
     if (prefix ? layout->skipPrefix : layout->skipSuffix)
+    {
+        return;
+    }
+    // Most numbers show no sign, and most patterns have an empty prefix
+    // or suffix: no call, which saves its registers, for writing nothing.
+    if (sign == numberSignNone && !layout->approximately &&
+        c->affixLength[prefix ? affixPositivePrefix : affixPositiveSuffix] == 0)
     {
         return;
     }

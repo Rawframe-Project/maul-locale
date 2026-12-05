@@ -145,15 +145,19 @@ static uint32_t Category(const Formatter* f, const Prepared* p)
     {
         return mloc_pluralOther;
     }
-    mlocDecimal whole = p->decimal;
-    if (whole.count > 0 && p->exponent > 0)
+    mlocPluralOperands operands;
+    if (p->decimal.count > 0 && p->exponent > 0)
     {
+        mlocDecimal whole = p->decimal;
         whole.exponent += p->exponent;
         whole.fractionDigits =
             whole.fractionDigits > p->exponent ? whole.fractionDigits - p->exponent : 0;
+        mlocFillPluralOperands(&whole, &operands);
     }
-    mlocPluralOperands operands;
-    mlocFillPluralOperands(&whole, &operands);
+    else
+    {
+        mlocFillPluralOperands(&p->decimal, &operands);
+    }
     operands.c = p->exponent > 0 ? (uint32_t)p->exponent : 0;
     return mlocSelectPluralRule(f->pluralRule, &operands);
 }

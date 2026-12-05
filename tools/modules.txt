@@ -34,8 +34,9 @@ parse_tables:
 currency_tables:
 number_data: bytes currency_tables data_view invariant number_tables
 number_precision: decimal invariant
+number_trim: invariant
 number_compact: bytes decimal invariant number_data number_precision number_tables plural
-number_core: bytes currency_tables data_format data_view decimal invariant kinds locale_fallback locale_keyword number_compact number_data number_tables
+number_core: bytes currency_tables data_format data_view decimal invariant kinds locale_fallback locale_keyword number_compact number_data number_tables number_trim
 number_format: currency_tables decimal invariant number_compact number_core number_output number_precision plural plural_rules
 number_output: invariant number_core
 number: data_view invariant locale_valid number_core number_format number_parse plural
