@@ -7,40 +7,71 @@ may change the API, the ABI and every data format.
 
 ## [0.13.0](https://github.com/Rawframe-Project/maul-locale/compare/v0.12.3...v0.13.0) (2026-12-05)
 
-
-### ⚠ BREAKING CHANGES
-
-* **collate:** text is now read as ICU4C reads it with normalization on, instead of always as its NFD. For the few strings the data's canonical closure leaves out, as ICU4C's does (975 in bo, lt, se, vi and zh's unihan type among the strings checked), sort keys and orders change to ICU4C's. Rebuild sort keys stored from such text.
-* **generator:** the data format is 0x80000007. Data files of earlier versions are refused, so take the data files of this release with it. Orders and sort keys do not change.
-* **collate:** text where a contraction's discontiguous rule ran past a code point that matched no entry, or grew through one after a skipped mark (bs's d z U+0323 U+030C), now compares and keys as ICU4C does, so stored sort keys of such text change. Rebuild sort keys stored from such text.
-
-### Added
-
-* **generator:** write the canonical closure into the collation data ([#550](https://github.com/Rawframe-Project/maul-locale/issues/550)) ([725f8b2](https://github.com/Rawframe-Project/maul-locale/commit/725f8b2b3f93fee4933e1a38c9d5a5af5d641d57))
-
-
-### Fixed
-
-* **collate:** extend a discontiguous contraction only from an entry ([#548](https://github.com/Rawframe-Project/maul-locale/issues/548)) ([ed43a0a](https://github.com/Rawframe-Project/maul-locale/commit/ed43a0a514fba9fe3966c789e262feba58d9d825))
-
-
 ### Changed
 
-* **collate:** answer equal at once for texts of the same bytes ([#544](https://github.com/Rawframe-Project/maul-locale/issues/544)) ([59adaf4](https://github.com/Rawframe-Project/maul-locale/commit/59adaf4a718804890c95c63b6bdda90fd567786c))
-* **collate:** decode Han and three-byte UTF-8 in the NFD stream ([#542](https://github.com/Rawframe-Project/maul-locale/issues/542)) ([a94d22a](https://github.com/Rawframe-Project/maul-locale/commit/a94d22aa61bfd324db0a466b1274803002b8d943))
-* **collate:** find a compare's identical prefix faster ([#554](https://github.com/Rawframe-Project/maul-locale/issues/554)) ([18ebe27](https://github.com/Rawframe-Project/maul-locale/commit/18ebe27e07caae517b59c577e3f83fa053c04634))
-* **collate:** keep a sort key's elements for its later levels ([#552](https://github.com/Rawframe-Project/maul-locale/issues/552)) ([2f18c6d](https://github.com/Rawframe-Project/maul-locale/commit/2f18c6d8d15bbcaad827b4cf7b33af00b60b8e14))
-* **collate:** keep the fast Latin compare's sides in registers ([#553](https://github.com/Rawframe-Project/maul-locale/issues/553)) ([3584064](https://github.com/Rawframe-Project/maul-locale/commit/35840642455c3968af9ab9f40dbfd971cde70e8c))
-* **collate:** look up small code points' unsafe ranges from the first ([#545](https://github.com/Rawframe-Project/maul-locale/issues/545)) ([eadc06e](https://github.com/Rawframe-Project/maul-locale/commit/eadc06e4975fa7be8f99bddcfafa5164ce292487))
-* **collate:** read FCD text as it is, as ICU4C's FCD iterators do ([#551](https://github.com/Rawframe-Project/maul-locale/issues/551)) ([1c4a5a1](https://github.com/Rawframe-Project/maul-locale/commit/1c4a5a16f0debf326227530ca60835a078d3eb0b))
-* **collate:** read the next code point without the lookahead ([#559](https://github.com/Rawframe-Project/maul-locale/issues/559)) ([088adea](https://github.com/Rawframe-Project/maul-locale/commit/088adea9e43287234d0d049cbf019006de00c1d5))
-* **collate:** skip the fast compare for text that starts past its table ([#543](https://github.com/Rawframe-Project/maul-locale/issues/543)) ([d6383bb](https://github.com/Rawframe-Project/maul-locale/commit/d6383bbdf38db63ff664dafba562cd461d95d1f0))
-* **collate:** walk a locale's collation chain once ([#540](https://github.com/Rawframe-Project/maul-locale/issues/540)) ([c990fb4](https://github.com/Rawframe-Project/maul-locale/commit/c990fb43c3f8f18007e3faa11d819967f1c5f3b8))
-* **data:** skip a source whose kinds do not reach the one looked up ([#562](https://github.com/Rawframe-Project/maul-locale/issues/562)) ([03d324f](https://github.com/Rawframe-Project/maul-locale/commit/03d324fbc2e89d1f05a1650410a00599ac9af2a2))
-* **locale:** check a locale's empty bytes eight at a time ([#557](https://github.com/Rawframe-Project/maul-locale/issues/557)) ([526fc6b](https://github.com/Rawframe-Project/maul-locale/commit/526fc6b922d94159f1435ad43137149b3fc7f743))
-* **number:** write plain integers and empty affixes without calls ([#561](https://github.com/Rawframe-Project/maul-locale/issues/561)) ([068fcc2](https://github.com/Rawframe-Project/maul-locale/commit/068fcc29f663a024ea1e04fb0e8226266544d656))
-* **plural:** make a formatter's plural rules without checking again ([#560](https://github.com/Rawframe-Project/maul-locale/issues/560)) ([8e39e8c](https://github.com/Rawframe-Project/maul-locale/commit/8e39e8c17f3a1eb2aeb4cd619aaa567e048ca4e2))
-* **search:** stop clearing a find's 8 KB ring on every call ([#555](https://github.com/Rawframe-Project/maul-locale/issues/555)) ([6461ab8](https://github.com/Rawframe-Project/maul-locale/commit/6461ab82a91af4751304b456c4e0a044c961b33e))
+- **Breaking: the data format is 0x80000007.** The collation data now
+  holds each tailoring's canonical closure, as ICU4C's does, so that text
+  already in FCD can be compared without normalizing it (next entry).
+  `mlocOpenData` refuses the data files of earlier releases with
+  `mloc_errorVersion`: take this release's data files with it.
+  `collation.mloc` grows from 2,487,741 to 3,047,149 bytes (ICU4C's
+  collation data is 3,380,552). The new data alone changes no order and
+  no sort key
+  ([#550](https://github.com/Rawframe-Project/maul-locale/pull/550)).
+- **Breaking: collation reads text as ICU4C does with normalization on.**
+  Text in FCD, as nearly all text is, is read as it is, and the rest as
+  its NFD; before, every text was read as its NFD. Canonically equivalent
+  texts still compare alike, except for a few strings that a later rule
+  of a tailoring changes and that ICU4C's data leaves out of the closure,
+  as the library's does: 975 among the strings checked, in bo, lt, se, vi
+  and zh's unihan type. Their orders and sort keys change to ICU4C's.
+  Rebuild sort keys stored from such text
+  ([#551](https://github.com/Rawframe-Project/maul-locale/pull/551)).
+- **Breaking: a discontiguous contraction matches as ICU4C's does.** Text
+  where a contraction's discontiguous rule ran past a code point that
+  matched no entry, or grew through one after a skipped mark (bs's d z
+  U+0323 U+030C), now compares and keys as ICU4C does. Rebuild sort keys
+  stored from such text
+  ([#548](https://github.com/Rawframe-Project/maul-locale/pull/548)).
+- Collation is faster. On an Apple M5 Pro, against 0.12.3: a German sort
+  key takes 66 ns in place of 223; a compare takes 27 to 59% less time,
+  the most for Korean (94 to 45 ns), Chinese (75 to 45 ns) and texts that
+  share a long prefix (56 to 23 ns); making a collator takes 10% (de) to
+  34% (zh) less; a search about 30% less, and finding an alphabetic
+  index's bucket 35% less
+  ([#540](https://github.com/Rawframe-Project/maul-locale/pull/540),
+  [#542](https://github.com/Rawframe-Project/maul-locale/pull/542),
+  [#543](https://github.com/Rawframe-Project/maul-locale/pull/543),
+  [#544](https://github.com/Rawframe-Project/maul-locale/pull/544),
+  [#545](https://github.com/Rawframe-Project/maul-locale/pull/545),
+  [#552](https://github.com/Rawframe-Project/maul-locale/pull/552),
+  [#553](https://github.com/Rawframe-Project/maul-locale/pull/553),
+  [#554](https://github.com/Rawframe-Project/maul-locale/pull/554),
+  [#555](https://github.com/Rawframe-Project/maul-locale/pull/555),
+  [#559](https://github.com/Rawframe-Project/maul-locale/pull/559)).
+- Checking a locale, which every call that takes one does first, is
+  faster: adding likely subtags takes half the time (53 to 26 ns),
+  removing them a third less, a language match 68% less once its
+  languages are prepared and preparing them 38% less, and reading a
+  locale's preferences a third less
+  ([#557](https://github.com/Rawframe-Project/maul-locale/pull/557)).
+- Making formatters is faster: a lookup now skips the data files that
+  hold nothing of the kind it looks for, and a formatter makes its plural
+  rules without checking the data again. A duration formatter takes 29%
+  less time (6.5 to 4.6 µs), an inflector 34% less, and the relative
+  time, date and date-time formatters 5 to 8% less
+  ([#560](https://github.com/Rawframe-Project/maul-locale/pull/560),
+  [#562](https://github.com/Rawframe-Project/maul-locale/pull/562)).
+- Formatting numbers is faster: a plain number takes 12% less time (29.3
+  to 25.7 ns), a unit amount 16% less and scientific notation 10% less
+  ([#561](https://github.com/Rawframe-Project/maul-locale/pull/561)).
+- The collation guide says how text is read: text in FCD as it is, the
+  rest as its NFD, and which few strings, in ICU4C's data as in the
+  library's, do not compare as their canonical equivalents do.
+- The reference of `mlocUnitFormatter_Format` and
+  `mlocUnitFormatter_FormatRange` says that with a usage they return
+  `mloc_errorLimit` when the converted value passes what the exact
+  integers (`MLOC_MAX_UNIT_SCALE_BITS`) or a decimal hold.
 
 ## [0.12.3](https://github.com/Rawframe-Project/maul-locale/compare/v0.12.2...v0.12.3) (2026-11-05)
 
