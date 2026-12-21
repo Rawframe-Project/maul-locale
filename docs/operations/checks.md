@@ -4,15 +4,16 @@ What verifies a change, locally and in CI, and the time each may take.
 
 ## Locally
 
-`tools/check.sh` runs the checks in three tiers; each includes the one before it. Its builds are the CI cells' presets from `CMakePresets.json`.
+`tools/check.sh` runs the checks in four tiers; each includes the one before it. Its builds are the CI cells' presets from `CMakePresets.json`.
 
 | Tier | Runs | Budget |
 |---|---|---|
-| `changed` | The source, module, length, API documentation and snippet rules, test hygiene, the data format's layout hashes, the organization's documentation check, `clang-format` on the changed C files, clang-tidy in Release and in Debug on the changed `src/*.c` files, and the `linux-clang-20-asan` preset (assertions on) with the CTest labels the changed files reach. | under 2 minutes on a built tree |
+| `quick` | The source, module, length, API documentation and snippet rules, test hygiene, the data format's layout hashes, the organization's documentation check, and `clang-format` on the changed C files. It builds nothing. | under a minute |
+| `changed` | Also clang-tidy in Release and in Debug on the changed `src/*.c` files, and the `linux-clang-20-asan` preset (assertions on) with the CTest labels the changed files reach. | under 2 minutes on a built tree |
 | `pr` | Every rule on every file, the tables generated from data in the repository, clang-tidy in Release and in Debug, the `linux-gcc-14` and `linux-clang-20-asan` presets, and 10 seconds of fuzzing per target. | under 10 minutes |
 | `full` | Also the shared library with the package test and Clang Release, 60 seconds per fuzz target, `src/generated/` regenerated from the pinned CLDR and tzdb, every check against those releases (`tools/check_cldr.sh`), and the Hanja finals against Unihan. The releases are fetched into `out/cache` once. | under 20 minutes |
 
-Run `changed` before every push. On the shared development machine, run `pr` and `full` through the workspace's heavy-job wrapper. Builds go to `out/<preset>` and the other trees to `out/check-*`, each with its log beside it.
+The family's pre-push hook runs `quick`; before a push, also build what you changed and run the tests it reaches. CI builds and tests every push on every platform, and nothing merges until it is green. On the shared development machine, run `pr` and `full` through the workspace's heavy-job wrapper. Builds go to `out/<preset>` and the other trees to `out/check-*`, each with its log beside it.
 
 ## In CI
 

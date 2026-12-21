@@ -13,7 +13,8 @@ It never compromises on:
 ## Commands
 
 ```sh
-tools/check.sh changed                          # before every push: rules, format, the suites a change reaches
+tools/check.sh quick                            # what the pre-push hook runs: rules, format; no build
+tools/check.sh changed                          # also clang-tidy and the suites a change reaches
 tools/check.sh pr                               # what the pull request check runs, but the CLDR checks
 tools/check.sh full                             # everything, the CLDR, tzdb and Unihan checks included
 cmake --preset linux-clang-20-asan && cmake --build --preset linux-clang-20-asan
