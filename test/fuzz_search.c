@@ -12,7 +12,8 @@
 // Hebrew, CJK and kana, noncharacters, private use and supplementary code
 // points. The UTF-8 and UTF-16 searchers must agree, and so must each
 // find forward and backward from the same character, a match's bounds
-// falling on characters and within the text.
+// falling on characters and within the text. A short text never fills the
+// searcher's window.
 //
 // In the raw form the pattern and the text are the bytes as given, often
 // not UTF-8, and as 16-bit units, often lone surrogates: each find must
@@ -69,6 +70,10 @@ static const char* const s_tags[] = {"und",
 enum
 {
     tags = sizeof(s_tags) / sizeof(s_tags[0]),
+    // The most characters whose elements surely fit the window: none that
+    // CodePoint names gives more than 6, and a searcher holds 32 besides
+    // its pattern's.
+    fittingChars = 5,
 };
 
 static mlocData s_sources[2];
@@ -200,11 +205,12 @@ static bool Expected(mlocResult r)
 }
 
 // The UTF-8 and UTF-16 finds agree, a match on characters within the
-// text.
+// text, and refuse none whose elements fit.
 static void Agree(mlocResult r8, size_t start8, size_t end8, mlocResult r16, size_t start16,
-                  size_t end16, const Text* t)
+                  size_t end16, const Text* t, size_t chars)
 {
     Require(Expected(r8) && r16 == r8);
+    Require(r8 != mloc_errorLimit || chars > fittingChars);
     if (r8 == mloc_success)
     {
         Require(start8 <= end8 && end8 <= t->length);
@@ -245,11 +251,11 @@ static void Mapped(const mlocCollator* c, mlocSearchOptions options, const uint8
     r8 = mlocSearcher_FindNext(&s_searcher8, s_text.bytes, s_text.length, from8, &s8, &e8);
     r16 = mlocSearcher_FindNextUtf16(&s_searcher16, s_text.units, s_text.unitLength, from16, &s16,
                                      &e16);
-    Agree(r8, s8, e8, r16, s16, e16, &s_text);
+    Agree(r8, s8, e8, r16, s16, e16, &s_text, count - cut);
     r8 = mlocSearcher_FindPrevious(&s_searcher8, s_text.bytes, s_text.length, from8, &s8, &e8);
     r16 = mlocSearcher_FindPreviousUtf16(&s_searcher16, s_text.units, s_text.unitLength, from16,
                                          &s16, &e16);
-    Agree(r8, s8, e8, r16, s16, e16, &s_text);
+    Agree(r8, s8, e8, r16, s16, e16, &s_text, count - cut);
 }
 
 static void Raw(const mlocCollator* c, mlocSearchOptions options, const uint8_t* bytes,
