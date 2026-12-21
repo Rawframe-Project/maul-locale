@@ -34,11 +34,12 @@ may change the API, the ABI and every data format.
   stored from such text
   ([#548](https://github.com/Rawframe-Project/maul-locale/pull/548)).
 - Collation is faster. On an Apple M5 Pro, against 0.12.3: a German sort
-  key takes 66 ns in place of 223; a compare takes 27 to 59% less time,
-  the most for Korean (94 to 45 ns), Chinese (75 to 45 ns) and texts that
-  share a long prefix (56 to 23 ns); making a collator takes 10% (de) to
-  34% (zh) less; a search about 30% less, and finding an alphabetic
-  index's bucket 35% less
+  key takes 64 ns in place of 220; a compare takes 29 to 60% less time,
+  the most for texts that share a long prefix (55 to 22 ns), Korean (91
+  to 42 ns) and Chinese (73 to 44 ns); making a collator takes 51% less
+  for German (404 to 200 ns) and 35% less for Chinese (375 to 243 ns); a
+  search about a third less, and finding an alphabetic index's bucket 36%
+  less
   ([#540](https://github.com/Rawframe-Project/maul-locale/pull/540),
   [#542](https://github.com/Rawframe-Project/maul-locale/pull/542),
   [#543](https://github.com/Rawframe-Project/maul-locale/pull/543),
@@ -52,18 +53,22 @@ may change the API, the ABI and every data format.
 - Checking a locale, which every call that takes one does first, is
   faster: adding likely subtags takes half the time (53 to 26 ns),
   removing them a third less, a language match 68% less once its
-  languages are prepared and preparing them 38% less, and reading a
-  locale's preferences a third less
+  languages are prepared and preparing them 37% less, and reading a
+  locale's preferences 36% less
   ([#557](https://github.com/Rawframe-Project/maul-locale/pull/557)).
 - Making formatters is faster: a lookup now skips the data files that
   hold nothing of the kind it looks for, and a formatter makes its plural
-  rules without checking the data again. A duration formatter takes 29%
-  less time (6.5 to 4.6 µs), an inflector 34% less, and the relative
-  time, date and date-time formatters 5 to 8% less
-  ([#560](https://github.com/Rawframe-Project/maul-locale/pull/560),
+  rules without checking the data again. With the faster locale check, a
+  duration formatter takes 27% less time (6.4 to 4.6 µs), an inflector
+  45% less, and the relative time, date and date-time formatters 15 to
+  23% less
+  ([#557](https://github.com/Rawframe-Project/maul-locale/pull/557),
+  [#560](https://github.com/Rawframe-Project/maul-locale/pull/560),
   [#562](https://github.com/Rawframe-Project/maul-locale/pull/562)).
-- Formatting numbers is faster: a plain number takes 12% less time (29.3
-  to 25.7 ns), a unit amount 16% less and scientific notation 10% less
+- Formatting numbers is faster: a plain number takes 8% less time (27.7
+  to 25.4 ns), a unit amount 10% less and scientific notation 9% less.
+  Spelling a number out is slower by the same change: a fraction by about
+  3% (170 to 175 ns), a whole number by up to 13% (192 to 216 ns)
   ([#561](https://github.com/Rawframe-Project/maul-locale/pull/561)).
 - The collation guide says how text is read: text in FCD as it is, the
   rest as its NFD, and which few strings, in ICU4C's data as in the
