@@ -5,6 +5,79 @@ Added, Changed, Fixed, Removed and Security. The project uses
 [Semantic Versioning](https://semver.org/). Before 1.0.0, any release
 may change the API, the ABI and every data format.
 
+## [0.13.0](https://github.com/Rawframe-Project/maul-locale/compare/v0.12.3...v0.13.0) (2026-12-05)
+
+### Changed
+
+- **Breaking: the data format is 0x80000007.** The collation data now
+  holds each tailoring's canonical closure, as ICU4C's does, so that text
+  already in FCD can be compared without normalizing it (next entry).
+  `mlocOpenData` refuses the data files of earlier releases with
+  `mloc_errorVersion`: take this release's data files with it.
+  `collation.mloc` grows from 2,487,741 to 3,047,149 bytes (ICU4C's
+  collation data is 3,380,552). The new data alone changes no order and
+  no sort key
+  ([#550](https://github.com/Rawframe-Project/maul-locale/pull/550)).
+- **Breaking: collation reads text as ICU4C does with normalization on.**
+  Text in FCD, as nearly all text is, is read as it is, and the rest as
+  its NFD; before, every text was read as its NFD. Canonically equivalent
+  texts still compare alike, except for a few strings that a later rule
+  of a tailoring changes and that ICU4C's data leaves out of the closure,
+  as the library's does: 975 among the strings checked, in bo, lt, se, vi
+  and zh's unihan type. Their orders and sort keys change to ICU4C's.
+  Rebuild sort keys stored from such text
+  ([#551](https://github.com/Rawframe-Project/maul-locale/pull/551)).
+- **Breaking: a discontiguous contraction matches as ICU4C's does.** Text
+  where a contraction's discontiguous rule ran past a code point that
+  matched no entry, or grew through one after a skipped mark (bs's d z
+  U+0323 U+030C), now compares and keys as ICU4C does. Rebuild sort keys
+  stored from such text
+  ([#548](https://github.com/Rawframe-Project/maul-locale/pull/548)).
+- Collation is faster. On an Apple M5 Pro, against 0.12.3: a German sort
+  key takes 64 ns in place of 220; a compare takes 29 to 60% less time,
+  the most for texts that share a long prefix (55 to 22 ns), Korean (91
+  to 42 ns) and Chinese (73 to 44 ns); making a collator takes 51% less
+  for German (404 to 200 ns) and 35% less for Chinese (375 to 243 ns); a
+  search about a third less, and finding an alphabetic index's bucket 36%
+  less
+  ([#540](https://github.com/Rawframe-Project/maul-locale/pull/540),
+  [#542](https://github.com/Rawframe-Project/maul-locale/pull/542),
+  [#543](https://github.com/Rawframe-Project/maul-locale/pull/543),
+  [#544](https://github.com/Rawframe-Project/maul-locale/pull/544),
+  [#545](https://github.com/Rawframe-Project/maul-locale/pull/545),
+  [#552](https://github.com/Rawframe-Project/maul-locale/pull/552),
+  [#553](https://github.com/Rawframe-Project/maul-locale/pull/553),
+  [#554](https://github.com/Rawframe-Project/maul-locale/pull/554),
+  [#555](https://github.com/Rawframe-Project/maul-locale/pull/555),
+  [#559](https://github.com/Rawframe-Project/maul-locale/pull/559)).
+- Checking a locale, which every call that takes one does first, is
+  faster: adding likely subtags takes half the time (53 to 26 ns),
+  removing them a third less, a language match 68% less once its
+  languages are prepared and preparing them 37% less, and reading a
+  locale's preferences 36% less
+  ([#557](https://github.com/Rawframe-Project/maul-locale/pull/557)).
+- Making formatters is faster: a lookup now skips the data files that
+  hold nothing of the kind it looks for, and a formatter makes its plural
+  rules without checking the data again. With the faster locale check, a
+  duration formatter takes 27% less time (6.4 to 4.6 µs), an inflector
+  45% less, and the relative time, date and date-time formatters 15 to
+  23% less
+  ([#557](https://github.com/Rawframe-Project/maul-locale/pull/557),
+  [#560](https://github.com/Rawframe-Project/maul-locale/pull/560),
+  [#562](https://github.com/Rawframe-Project/maul-locale/pull/562)).
+- Formatting numbers is faster: a plain number takes 8% less time (27.7
+  to 25.4 ns), a unit amount 10% less and scientific notation 9% less.
+  Spelling a number out is slower by the same change: a fraction by about
+  3% (170 to 175 ns), a whole number by up to 13% (192 to 216 ns)
+  ([#561](https://github.com/Rawframe-Project/maul-locale/pull/561)).
+- The collation guide says how text is read: text in FCD as it is, the
+  rest as its NFD, and which few strings, in ICU4C's data as in the
+  library's, do not compare as their canonical equivalents do.
+- The reference of `mlocUnitFormatter_Format` and
+  `mlocUnitFormatter_FormatRange` says that with a usage they return
+  `mloc_errorLimit` when the converted value passes what the exact
+  integers (`MLOC_MAX_UNIT_SCALE_BITS`) or a decimal hold.
+
 ## [0.12.3](https://github.com/Rawframe-Project/maul-locale/compare/v0.12.2...v0.12.3) (2026-11-05)
 
 ### Fixed

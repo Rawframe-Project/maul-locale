@@ -22,10 +22,10 @@ extern "C"
 #define MLOC_VERSION_MAJOR 0
 // x-release-please-end
 // x-release-please-start-minor
-#define MLOC_VERSION_MINOR 12
+#define MLOC_VERSION_MINOR 13
 // x-release-please-end
 // x-release-please-start-patch
-#define MLOC_VERSION_PATCH 3
+#define MLOC_VERSION_PATCH 0
 // x-release-please-end
 
 // The data format version: the layouts of the data files' tables, which a
