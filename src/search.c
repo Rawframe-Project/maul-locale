@@ -324,6 +324,13 @@ static mlocResult FindNext(const mlocSearcher* searcher, NfdText text, size_t fr
             }
             continue;
         }
+        if (index == 0 && end == 0)
+        {
+            // Every element of the pattern was skipped against the text's
+            // first, so the match would end before it, where there is no
+            // element (ICU4C reads through a null pointer): no match here.
+            continue;
+        }
         // A candidate refused leaves the outputs as they were.
         size_t start = 0;
         size_t limit = 0;
