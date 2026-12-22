@@ -5,6 +5,25 @@ Added, Changed, Fixed, Removed and Security. The project uses
 [Semantic Versioning](https://semver.org/). Before 1.0.0, any release
 may change the API, the ABI and every data format.
 
+## [0.13.1](https://github.com/Rawframe-Project/maul-locale/compare/v0.13.0...v0.13.1) (2026-12-22)
+
+### Changed
+
+- Spelling a number out is faster again, after 0.13.0 slowed it. On an
+  Apple M5 Pro, against 0.13.0: a fraction takes 5% less time (185 to
+  175 ns), an ordinal 6% less (77 to 73 ns) and a whole number 3% less
+  (223 to 217 ns)
+  ([#569](https://github.com/Rawframe-Project/maul-locale/pull/569)).
+
+### Fixed
+
+- Searching for combining marks alone with `mloc_searchAnyBaseWildcard`
+  failed with `mloc_errorLimit` when the first element read was a letter,
+  as in "abc" searched for U+0301. `mlocSearcher_FindNext`,
+  `mlocSearcher_FindPrevious` and their UTF-16 forms now go on to the next
+  element, and return a match further on or `mloc_errorNotFound`
+  ([#568](https://github.com/Rawframe-Project/maul-locale/pull/568)).
+
 ## [0.13.0](https://github.com/Rawframe-Project/maul-locale/compare/v0.12.3...v0.13.0) (2026-12-05)
 
 ### Changed
