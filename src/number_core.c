@@ -527,9 +527,20 @@ static void Put(NumberWriter* w, uint32_t kind, const void* bytes, size_t length
     Count(w, length);
 }
 
+// Put without its cases by length: spell-out writes words of ever
+// changing length through here, and predicting the case costs more than
+// the call it saves.
 void mlocWriteLiteral(NumberWriter* w, const char* text, size_t length)
 {
-    Put(w, mloc_numberPartLiteral, text, length);
+    if (w->parts != nullptr)
+    {
+        Mark(w, mloc_numberPartLiteral);
+    }
+    else if (length > 0 && length <= w->capacity && w->length <= w->capacity - length)
+    {
+        memcpy(w->buffer + w->length, text, length);
+    }
+    Count(w, length);
 }
 
 void mlocWritePart(NumberWriter* w, uint32_t kind, const uint8_t* text, size_t length)
