@@ -5,6 +5,18 @@ Added, Changed, Fixed, Removed and Security. The project uses
 [Semantic Versioning](https://semver.org/). Before 1.0.0, any release
 may change the API, the ABI and every data format.
 
+## [0.13.1](https://github.com/Rawframe-Project/maul-locale/compare/v0.13.0...v0.13.1) (2026-12-22)
+
+
+### Fixed
+
+* **search:** go on when marks alone skip the first element ([#568](https://github.com/Rawframe-Project/maul-locale/issues/568)) ([7aa95de](https://github.com/Rawframe-Project/maul-locale/commit/7aa95de31890eaee04279d6e9081f8e9d36bb712))
+
+
+### Changed
+
+* **spellout:** copy words without choosing a case by their length ([#569](https://github.com/Rawframe-Project/maul-locale/issues/569)) ([37a9ef8](https://github.com/Rawframe-Project/maul-locale/commit/37a9ef892287453e95960e85c9f14ecb337b4091))
+
 ## [0.13.0](https://github.com/Rawframe-Project/maul-locale/compare/v0.12.3...v0.13.0) (2026-12-05)
 
 ### Changed
