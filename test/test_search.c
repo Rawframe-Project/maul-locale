@@ -532,6 +532,37 @@ static void TestBackwardLimits(void)
           "backward, a null text of a length");
 }
 
+// Whether marks alone, which every base letter skips under the any-base
+// wildcard, give these bounds from a position (start -1 for none).
+static bool Marks(const char* text, size_t from, bool back, int start, int end)
+{
+    size_t s = 99;
+    size_t e = 99;
+    if (!Make("en", "\xCC\x81", mloc_searchAnyBaseWildcard))
+    {
+        return false;
+    }
+    mlocResult r = back ? mlocSearcher_FindPrevious(&s_searcher, text, strlen(text), from, &s, &e)
+                        : mlocSearcher_FindNext(&s_searcher, text, strlen(text), from, &s, &e);
+    return start < 0 ? r == mloc_errorNotFound && s == 99 && e == 99
+                     : r == mloc_success && s == (size_t)start && e == (size_t)end;
+}
+
+// A pattern whose every element is skipped against the first element read
+// has no element to end at, and is no match there.
+static void TestSkippedPattern(void)
+{
+    CHECK(Marks("a", 0, false, -1, -1) && Marks("a", 1, true, -1, -1),
+          "marks alone against a single letter are no match");
+    CHECK(Marks("abc", 0, false, 1, 1) && Marks("abc", 1, false, 2, 2) &&
+              Marks("abc", 2, false, -1, -1),
+          "marks alone go on past the first letter");
+    CHECK(Marks("a\xCC\x81z", 0, false, 3, 3) && Marks("\xCC\x81z", 0, false, 0, 2),
+          "marks alone go on to a match further in the text");
+    CHECK(Marks("abc", 3, true, 2, 2) && Marks("abc", 2, true, 2, 2),
+          "backward, marks alone go on past the last letter");
+}
+
 int main(void)
 {
     FILE* f = fopen(MLOC_COLLATION_FILE, "rb");
@@ -560,5 +591,6 @@ int main(void)
     TestRefusalsKeepSearcher();
     TestRefusedCandidate();
     TestBackwardLimits();
+    TestSkippedPattern();
     return s_failures == 0 ? 0 : 1;
 }

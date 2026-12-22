@@ -185,6 +185,12 @@ static mlocResult FindPrevious(const mlocSearcher* searcher, NfdText text, size_
             }
             continue;
         }
+        if (firstIndex == UINT32_MAX)
+        {
+            // Every element of the pattern was skipped against the walk's
+            // first, as in FindNext: no match here.
+            continue;
+        }
         // A candidate refused leaves the outputs as they were.
         size_t start = 0;
         size_t limit = 0;
