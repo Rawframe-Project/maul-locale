@@ -23,7 +23,7 @@ Maul Locale is below 1.0: a release can still change the API, and the [changelog
 
 <img src="docs/media/plurals.webp" width="100%" alt="A split-flap board shows the word for days after a number in English, Polish, Arabic, Welsh, Slovenian and Lithuanian. As the number goes from 1 to 2, 3, 5, 11 and 22, the words change in each language at different numbers, and a column names the form: one, two, few, many or other.">
 
-English has two forms, "1 day" and "2 days". Lithuanian says "11 dienų" but "22 dienos". Arabic writes two days as one word, without the number. The rules and the words come from CLDR, so a message names its forms once and the library picks the right one.
+English has two forms, "1 day" and "2 days". Lithuanian says "11 dienų" but "22 dienos". Arabic writes two days as one word, without the number. The rules and the words come from CLDR, so a message names its forms once and the library picks the right one. Maul Locale wrote every text on this board too, and Blender drew it.
 
 Some languages change the name itself. Turkish writes "Ayşe'ye" but "Ali'ye", and "1985'te" but "1990'da". Maul Locale writes these endings for names and numbers that are only known when the program runs, in Turkish and five other Turkic languages, Hungarian, Finnish and Korean.
 
