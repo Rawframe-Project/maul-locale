@@ -1,23 +1,67 @@
-# Maul Locale
+<h1 align="center">Maul Locale</h1>
 
-Locale data and formatting for every language CLDR describes, in C, with no allocation and the same output on every platform.
+<p align="center"><b>Dates, money, plurals and sorting, the way each reader writes them.</b><br>
+Every language CLDR describes, with the same output on every platform.<br>
+Written in C. No allocation. No system calls. MIT.</p>
 
-[![CI](https://github.com/Rawframe-Project/maul-locale/actions/workflows/ci.yml/badge.svg)](https://github.com/Rawframe-Project/maul-locale/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/Rawframe-Project/maul-locale)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/Rawframe-Project/maul-locale)](https://github.com/Rawframe-Project/maul-locale/releases)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Rawframe-Project/maul-locale/badge)](https://scorecard.dev/viewer/?uri=github.com/Rawframe-Project/maul-locale)
+<p align="center">
+<a href="https://github.com/Rawframe-Project/maul-locale/actions/workflows/ci.yml"><img src="https://github.com/Rawframe-Project/maul-locale/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/Rawframe-Project/maul-locale/releases"><img src="https://img.shields.io/github/v/release/Rawframe-Project/maul-locale?color=ff7a1a" alt="Release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/Rawframe-Project/maul-locale?color=565d65" alt="License: MIT"></a>
+<a href="https://scorecard.dev/viewer/?uri=github.com/Rawframe-Project/maul-locale"><img src="https://api.scorecard.dev/projects/github.com/Rawframe-Project/maul-locale/badge" alt="OpenSSF Scorecard"></a>
+</p>
 
-A program that shows text to people in their own language needs more than translations. It has to pick the user's language from the ones it has, write numbers, money, units and dates as each region writes them, choose the plural form a sentence needs, sort names in the order readers expect, and put a name into a sentence with the right suffix. Maul Locale does this for games, engines and applications, from one pinned CLDR release (49, on Unicode 18):
+<p align="center"><img src="docs/media/board.webp" width="100%" alt="A split-flap departure board in a dark hall. Six rows show the same day, time and price in six languages. The flaps fall row by row and the board turns to six other languages, four times: 24 in all, among them Turkish, Arabic, Japanese, Hindi, Persian, Korean, Thai, Hebrew, Georgian and Amharic."></p>
 
-- **Locales:** parsing and canonical forms, likely subtags, fallback, matching a user's preferred languages to a program's as ICU does, regional preferences, and display names of languages, regions and whole locales.
-- **Numbers:** exact decimals, plural rules, numbers in every notation, currencies, units with exact conversion and each region's preferred units, numbers in words and in algorithmic numbering systems, and reading numbers back as people type them.
-- **Dates and times:** 18 calendars, time zones from the IANA database, Temporal's values and arithmetic and its ISO 8601 and RFC 9557 strings, dates and times written by what they should show, ranges, relative times and durations.
-- **Messages:** Unicode MessageFormat 2, lists, and grammatical suffixes and particles for Turkish and the other Turkic languages, Hungarian, Finnish and Korean ("Ayşe'ye", "1985'te", "Helsingissä", "책은").
-- **Catalogs:** translation catalogs compiled by the `mloccat` tool, with stale translations found, PO and XLIFF exchange, pseudo-locales and fallback chains that say why each text was chosen.
-- **Collation:** sorting and comparing in every CLDR locale's order with ICU4C's sort keys, collation search, and alphabetic indexes.
-- **Segmentation:** words, sentences and line breaks as each language tailors them, on Maul Unicode's iterators, with the abbreviations after which a sentence goes on.
+<p align="center"><a href="docs/user/getting-started.md">Get started</a> · <a href="docs/README.md">Documentation</a> · <a href="https://rawframe-project.github.io/maul-locale/api.html">API reference</a></p>
 
-Every part is checked against CLDR's conformance data and against ICU4C and ICU4X. Nothing is allocated and no operating system call is made: formatters are values the caller declares, results go into caller buffers, and the program passes the data, the time and the time zone. Every function is safe from any thread.
+One moment and one price, in 24 languages. Every text on the board is what Maul Locale wrote for that language: the digits, the order and the calendar that CLDR gives it. In Iran the same day falls in another month. The board is rendered in Blender, and the flaps in between show texts of other languages.
+
+Maul Locale is below 1.0: a release can still change the API, and the [changelog](CHANGELOG.md) says so when one does.
+
+## The number picks the word
+
+<img src="docs/media/plurals.webp" width="100%" alt="A split-flap board shows the word for days after a number in English, Polish, Arabic, Welsh, Slovenian and Lithuanian. As the number goes from 1 to 2, 3, 5, 11 and 22, the words change in each language at different numbers, and a column names the form: one, two, few, many or other.">
+
+English has two forms, "1 day" and "2 days". Lithuanian says "11 dienų" but "22 dienos". Arabic writes two days as one word, without the number. The rules and the words come from CLDR, so a message names its forms once and the library picks the right one.
+
+Some languages change the name itself. Turkish writes "Ayşe'ye" but "Ali'ye", and "1985'te" but "1990'da". Maul Locale writes these endings for names and numbers that are only known when the program runs, in Turkish and five other Turkic languages, Hungarian, Finnish and Korean.
+
+## In code
+
+```c
+#include "maul-locale/currency.h"
+#include "maul-locale/locale.h"
+
+mlocData builtin;
+mlocOpenBuiltinData(&builtin);
+mlocDataSet data = {&builtin, 1};
+
+mlocLocale locale;
+mlocDecimal price;
+mlocCurrencyFormatter money;
+char text[64];
+mlocOutput output = {.buffer = text, .capacity = sizeof(text)};
+if (mlocParseLocale("de-DE", 5, &locale).status == mloc_success &&
+    mlocParseDecimal("1249.5", 6, &price).status == mloc_success &&
+    mlocInitCurrencyFormatter(&data, &locale, "EUR", 3, NULL, &money) >= 0 &&
+    mlocCurrencyFormatter_Format(&money, &price, &output) == mloc_success)
+{
+    // text holds "1.249,50 €", output.length its bytes
+}
+```
+
+## What is inside
+
+- **Locales**: parsing, fallback, matching a user's languages to a program's as ICU does, and names of languages and regions.
+- **Numbers**: exact decimals, currencies, compact forms, units in the ones each region prefers, numbers in words, and numbers read back as people type them.
+- **Dates and times**: 18 calendars, time zones from the IANA database, ranges, relative times, durations, and Temporal's arithmetic and strings.
+- **Messages**: Unicode MessageFormat 2, lists, and the grammatical endings above.
+- **Catalogs**: translations compiled by the `mloccat` tool, with stale ones found, PO and XLIFF exchange, and pseudo-locales for testing.
+- **Sorting and search**: every CLDR locale's order with ICU4C's sort keys, and alphabetic indexes.
+- **Words, sentences and lines** as each language breaks them, on Maul Unicode's iterators.
+
+It comes from one CLDR release, 49, on Unicode 18, and every part is checked against CLDR's conformance data and against ICU4C and ICU4X. Formatters are values you declare and results go into your buffers. The program passes the data, the time and the time zone. Every function is safe from any thread.
 
 ## Quick start
 
@@ -38,7 +82,7 @@ sudo apt install gcc-14
 rm -rf build && CC=gcc-14 cmake -B build -DCMAKE_BUILD_TYPE=Release
 ```
 
-On Windows the library builds with `clang-cl`, and on the web with Emscripten; [Getting started](docs/user/getting-started.md) lists what each needs.
+On Windows, add `-T ClangCL` to the first `cmake` line, `--config Release` to the second and `-C Release` to `ctest`. Visual Studio needs its component "C++ Clang tools for Windows" for that. [Getting started](docs/user/getting-started.md) covers the web.
 
 Install it with `cmake --install build --prefix <prefix>` and use it from CMake:
 
@@ -53,12 +97,9 @@ or through pkg-config as `maul-locale`. The data for locales, numbers, currencie
 
 Linux with GCC 14 or Clang 19 and newer, macOS with Apple Clang, Windows with `clang-cl`, and WebAssembly with Emscripten; CI builds and tests each. The public headers are C17 and C++17, so any C or C++ program can include them. The library depends only on the C standard library and [Maul Unicode](https://github.com/Rawframe-Project/maul-unicode), which the build fetches when it is not installed.
 
-## Documentation
+## Learn more
 
-- [The documentation site](https://rawframe-project.github.io/maul-locale/), with the API reference generated from the headers.
-- [User documentation](docs/README.md): one page per part of the library.
-- [How it works](docs/internals/overview.md) and [how to develop it](docs/operations/development.md).
-- [Changelog](CHANGELOG.md).
+[Data](docs/user/data.md) · [Locales](docs/user/locales.md) · [Numbers](docs/user/numbers.md) · [Dates and times](docs/user/dates-and-times.md) · [Messages](docs/user/messages.md) · [Catalogs](docs/user/catalogs.md) · [Grammar](docs/user/grammar.md) · [Collation](docs/user/collation.md) · [How it works](docs/internals/overview.md) · [Developing it](docs/operations/development.md) · [Changelog](CHANGELOG.md)
 
 Maul Locale belongs to the Maul family of standalone C libraries, which share one set of conventions.
 
