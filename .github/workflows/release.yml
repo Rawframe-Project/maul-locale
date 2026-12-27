@@ -110,11 +110,20 @@ jobs:
         # The library ships as source: the tagged tree with the generated
         # sources, which is all a build needs. GitHub's own source archives
         # are not promised byte-stable; this one is checksummed and attested.
-        # The data files go beside it, as programs fetch them one by one.
+        # The data files go beside it, as programs fetch them one by one, and
+        # NOTICES.txt with them, since their format has no place for a notice.
         run: |
           mkdir -p dist
           git archive --format=tar.gz --prefix="${GITHUB_REPOSITORY#*/}-${TAG#v}/" -o "dist/${GITHUB_REPOSITORY#*/}-${TAG#v}.tar.gz" HEAD
           cp src/generated/*.mloc dist/
+          {
+            echo "The data files (*.mloc) hold data from Unicode's CLDR, and collation.mloc"
+            echo "also data built as ICU builds it. This notice goes with every copy of them."
+            echo
+            cat LICENSES/Unicode-3.0.txt
+            echo
+            cat LICENSES/ICU.txt
+          } > dist/NOTICES.txt
       # Without a source name syft names the document after its path, ".".
       - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         env:

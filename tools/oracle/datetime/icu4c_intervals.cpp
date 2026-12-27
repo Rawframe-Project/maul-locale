@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2007-2016, International Business Machines Corporation and others
 //
 // ICU4C's DateIntervalFormat answers for ranges.py: reads lines of a
 // locale, a zone, a start and an end (seconds from 1970) and a skeleton,
@@ -10,6 +12,9 @@
 // short), as tools/mlocgen/interval_gen.c's SkeletonOfPattern takes them.
 //   g++ -O2 -std=c++17 -I$ICU/include icu4c_intervals.cpp -L$ICU/lib \
 //       -licui18n -licuuc -licudata -Wl,-rpath,$ICU/lib -o icu_intervals
+//
+// Follows ICU4C's dtptngen.cpp: the date fields and their order
+// (SkeletonOfPattern). The rest is ours.
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>

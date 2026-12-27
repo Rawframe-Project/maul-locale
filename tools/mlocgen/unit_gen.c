@@ -1,9 +1,13 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2020 and later: Unicode, Inc. and others
 //
 // The unit table (unit_gen.h). An expression is numbers and earlier
 // constants joined by * and /, where * binds tighter (UTS #35 Part 6:
 // a * b / c * d is (a * b) / (c * d)); a number is an exact decimal.
+//
+// Follows ICU4C's units_converter.cpp: the table of Beaufort speeds.
+// Changed: written again in C; the rest is ours.
 
 #include "unit_gen.h"
 

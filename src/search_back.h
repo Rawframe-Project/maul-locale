@@ -1,5 +1,8 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2001-2016, International Business Machines Corporation and others
+// Copyright (c) 1996-2014, International Business Machines Corporation and others
 //
 // A text's processed elements backward, as ICU4C's
 // UCollationPCE::previousProcessed gives them: the raw 32-bit halves
@@ -15,6 +18,10 @@
 // (mlocSearchPieceStart), its prefix history the code points before.
 // Ranges are the forward iterator's, which ICU4C's backward offsets
 // equal.
+//
+// Follows ICU4C's ucoleitr.cpp and coleitr.cpp: the halves of an element,
+// their processing and the walk back. Changed: written again in C; ours
+// are the reading in pieces and buffers of a fixed size.
 
 #ifndef MLOC_SRC_SEARCH_BACK_H
 #define MLOC_SRC_SEARCH_BACK_H

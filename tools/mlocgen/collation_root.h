@@ -1,5 +1,8 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2000-2016, International Business Machines Corporation and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
 //
 // CLDR's root collation, FractionalUCA.txt, read into 64-bit collation
 // elements as ICU's runtime root holds them: a primary in bits 63..32 with
@@ -10,6 +13,10 @@
 // U+FFFD and U+FFFF are left to the fixed weights the runtime gives them;
 // FDD1 lines are script starts and FDD0 lines special primaries, not
 // mappings.
+//
+// Follows ICU4C's genuca.cpp and collationbasedatabuilder.cpp: how the
+// weights are read and Han's primaries made. Changed: written again in C;
+// ours are the reader of the file and the table.
 
 #ifndef MLOCGEN_COLLATION_ROOT_H
 #define MLOCGEN_COLLATION_ROOT_H

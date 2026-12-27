@@ -1,8 +1,13 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2020 and later: Unicode, Inc. and others
 //
 // Unit identifiers in their normal form (unit_normal.h), as ICU4C 79's
 // MeasureUnitImpl parses, sorts and serializes them.
+//
+// Follows ICU4C's measunit_extra.cpp: the order of a product's units and
+// the text written for them. Changed: written again in C; ours are the
+// unit table and its reader.
 
 #include "unit_normal.h"
 

@@ -1,11 +1,18 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1997-2015, International Business Machines Corporation and others
 //
 // The spell-out parser (spellout_parse.h). Each function follows the
 // ICU4C 79 function named in its comment, strict (not lenient); ICU's
 // double arithmetic runs here on the exact decimal, its integer upper
 // bounds as ICU clamps them. A text is a byte range; every text a rule
 // passes on is a prefix of what it was given, as ICU's substrings are.
+//
+// Follows ICU4C's nfrs.cpp, nfrule.cpp and nfsubs.cpp: the steps of the
+// search and the bounds of each substitution. Changed: written again in C;
+// ours are the compiled rules, exact decimals, and the memory and limit of
+// the search.
 
 #include "spellout_parse.h"
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MIT AND Apache-2.0
 # Copyright (c) 2026 Sirac Ozmen
+# Copyright 2018 Ahmet A. Akın, Mehmet D. Akın (Zemberek-NLP)
 #
 # Writes src/generated/turkish_marks.h, the Turkish words whose suffixes
 # the inflector's rules alone would get wrong, from Zemberek-NLP's
@@ -31,6 +32,10 @@
 #   --check  fail when the file differs from what would be written
 #   --output-path  print the file it writes, relative to the repository's
 #                  root (tools/regenerate.sh keeps that file)
+#
+# Follows Zemberek-NLP: the rule by which a word's final stop softens
+# (softens_by_rule), and the names of its dictionaries' attributes.
+# Changed: written again in Python; the rest is ours.
 
 import hashlib
 import os

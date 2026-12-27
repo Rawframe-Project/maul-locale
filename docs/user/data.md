@@ -17,7 +17,7 @@ The compiled-in data, about 460 KB, holds what most programs need for every loca
 
 ## Data files
 
-The larger data comes in files a program adds when it uses that part. They are in `src/generated/` and attached to each release.
+The larger data comes in files a program adds when it uses that part. They are in `src/generated/` and attached to each release, with the notice of the data they hold in `NOTICES.txt`: a program that passes the files on passes it on too.
 
 | File | Size | Needed for |
 |---|---|---|

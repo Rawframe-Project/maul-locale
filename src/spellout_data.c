@@ -1,7 +1,13 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1997-2015, International Business Machines Corporation and others
 //
 // The spell-out part's units (spellout_data.h).
+//
+// Follows ICU4C's nfrs.cpp, nfrule.cpp and nfsubs.cpp: the choice of a
+// rule and what each substitution passes on. Changed: written again in C;
+// ours are the compiled rules and exact decimals.
 
 #include "spellout_data.h"
 

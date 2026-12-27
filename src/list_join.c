@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2013-2016, International Business Machines Corporation and others
 //
 // Items joined by list patterns (list_join.h). A list of n items nests
 // n - 1 patterns, the first item innermost: each pattern is the text
@@ -7,6 +9,10 @@
 // So the text is each pattern's part before "{0}", from the outermost,
 // then the first item, then each pattern's part after "{0}", from the
 // innermost, and no copy of a partial result is made.
+//
+// Follows ICU4C's listformatter.cpp: the contextual changes of Spanish and
+// Hebrew. Changed: written again in C; ours are the joining, which copies
+// no partial result.
 
 #include "list_join.h"
 

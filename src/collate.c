@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1996-2016, International Business Machines Corporation and others
+//
+// Follows ICU4C's CollationLoader (ucol_res.cpp): the order in which a
+// missing collation type gives way to another. Changed: written again in
+// C; the rest is ours.
 
 #include "maul-locale/collate.h"
 

@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // The unit names as ICU's data gives them (unit_names_gen.h): the
 // identifiers the locale files name, and per locale, width, identifier
@@ -8,6 +9,10 @@
 // the chain. A power of a gender is ICU's (InflectedPluralSink): per
 // plural category, the first locale along the chain with the gender's
 // pattern, neuter's or the plain one's.
+//
+// Follows ICU4C's number_longnames.cpp: where each name is looked for (its
+// resource sinks). Changed: written again in C; ours are reading the names
+// from CLDR's XML.
 
 #ifndef MLOCGEN_UNIT_NAMES_MODEL_H
 #define MLOCGEN_UNIT_NAMES_MODEL_H

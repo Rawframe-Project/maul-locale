@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2012-2014, International Business Machines Corporation and others
 //
 // UTF-8 or UTF-16 text read for collation as ICU4C's FCD iterators read
 // it (FCDUTF8CollationIterator and FCDUTF16CollationIterator, forward):
@@ -15,6 +17,10 @@
 // place it: a code point given as it is, its own start (a syllable's
 // later jamo, its end); in a normalized segment, the first code point
 // the segment's start and the rest its end.
+//
+// Follows ICU4C's utf8collationiterator.cpp: the steps that find a segment
+// and decide whether it is normalized. Changed: written again in C; ours
+// are the stream over both encodings, the NFD and Hangul's jamo.
 
 #ifndef MLOC_SRC_FCD_STREAM_H
 #define MLOC_SRC_FCD_STREAM_H

@@ -1,7 +1,14 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// Copyright (c) 2001-2026 Unicode, Inc. (CLDR's tools)
+// Copyright (c) 2005-2011, International Business Machines Corporation and others
 //
 // CLDR's inheritance (cldr.h).
+//
+// Follows CLDR's XMLSource.java (ResolvingSource.getPathLocation): the
+// order in which a value, the inheritance marker, root's alias, alt and
+// count are tried. Changed: written again from Java in C; the reading of
+// the files, the parents and the data structures are ours.
 
 #include "cldr.h"
 

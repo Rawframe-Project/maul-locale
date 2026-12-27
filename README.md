@@ -109,9 +109,23 @@ Issues are welcome. Pull requests are accepted for issues a maintainer has appro
 
 ## License
 
-MIT; see [LICENSE](LICENSE). The library's code is its own, written from the specifications and from Reingold and Dershowitz's *Calendrical Calculations*. The data it ships and some of its tables come from others, each under its own license in [LICENSES/](LICENSES):
+MIT; see [LICENSE](LICENSE). Parts of the library follow other projects' code, written again in C, and some of its data and tables come from others. Each such file names what it follows, and the licenses are in [LICENSES/](LICENSES), which goes with every copy of the library.
 
-- CLDR's data, in `src/generated/` (the compiled-in data and the data files) and the tables taken from it, and Unihan's Hanja readings (`src/generated/hanja_finals.h`): the Unicode License v3. The Persian calendar's corrections, the Umm al-Qura month lengths and the Qing calendar's years 1900 to 1911 are published facts, taken as ICU4C and ICU4X list them, under the same notice.
+Code that follows another project's:
+
+- **ICU4C** (the Unicode License v3 and the ICU License): much of collation, search and the alphabetic index; number and currency parsing; spell-out; the matching of date patterns and ranges; some fields of dates and times; time zone names; units' names; language matching; sentence suppressions. The table of Umm al-Qura month lengths is ICU4C's too.
+- **CLDR's own tools** (the Unicode License v3): a whole locale's name, and the generator's resolution of CLDR's inheritance.
+- **Calendrical Calculations**, the Lisp code by Edward M. Reingold and Nachum Dershowitz (the Apache License 2.0): the Hebrew, Chinese, Korean, Coptic, Ethiopic and tabular Islamic calendars and their astronomy.
+- **ICU4X's `calendrical_calculations`** (the Apache License 2.0): the Persian calendar.
+- **Ryu** by Ulf Adams (the Boost Software License 1.0): the shortest digits of a `double`.
+- **Zemberek-NLP** by Ahmet A. Akın and Mehmet D. Akın (the Apache License 2.0): the rule by which a Turkish word's final consonant softens.
+- **TC39's Intl era and month code proposal** (MIT): the reference years of Chinese and Korean months.
+
+The Gregorian day functions are Howard Hinnant's, which he gave to the public domain, and the hash is Yann Collet's XXH64, written from its specification. The generator compiles time zones after tzdb's own `zic`, which is in the public domain.
+
+Data from others:
+
+- CLDR's data, in `src/generated/` (the compiled-in data and the data files) and the tables taken from it, and Unihan's Hanja readings (`src/generated/hanja_finals.h`): the Unicode License v3. The Qing calendar's years 1900 to 1911 are published facts, taken as ICU4C and ICU4X list them, under the same notice.
 - The Turkish lexicon's marks (`src/generated/turkish_marks.h`), from Zemberek-NLP's dictionaries: the Apache License 2.0.
 - The Finnish inflection types (`src/generated/finnish_types.h`), from Kotus's word list of modern Finnish: Creative Commons Attribution 3.0.
-- Test data only, not part of the library: test262's cases in `test/test262_*.inc` (BSD 3-Clause), and the MessageFormat 2 suite and ICU4C's answers in `test/` (Unicode License v3).
+- Test data only, not part of the library: test262's cases in `test/test262_*.inc` and in two suites (BSD 3-Clause); the MessageFormat 2 suite, ICU4C's answers and cases of ICU's language matcher test in `test/` and the benchmarks (Unicode License v3); Ryu's regression values in `test/test_decimal.c` (Boost Software License 1.0).

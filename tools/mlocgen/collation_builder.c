@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2013-2014, International Business Machines Corporation and others
 //
 // The tailoring builder (collation_builder.h), ported from ICU4C's
 // CollationBuilder: addReset, getWeight16Before, getSpecialResetPosition,
@@ -8,6 +10,10 @@
 // mergeCompositeIntoString, closeOverComposites, makeTailoredCEs and
 // finalizeCEs. Strengths inside are ICU's (primary
 // 0 to quaternary 3, identical 15), as the node list stores them.
+//
+// Follows ICU4C's collationbuilder.cpp: the node list and every step over
+// it. Changed: written again in C; ours are the data structures and the
+// errors.
 
 #include "collation_builder.h"
 

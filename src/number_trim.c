@@ -1,7 +1,11 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2018 and later: Unicode, Inc. and others
 //
 // The ignorables at the ends of a unit or compact field (number_trim.h).
+//
+// Follows ICU4C's static_unicode_sets.cpp: the set of ignorables. Changed:
+// written again in C; ours are the trimming.
 
 #include "number_trim.h"
 

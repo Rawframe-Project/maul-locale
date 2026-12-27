@@ -1,10 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2001-2015, International Business Machines Corporation and others
 //
 // Collation search backward: ICU4C 79's usearch_searchBackwards over the
 // text's processed elements walking back (search_back.h). The walk's index
 // 0 is the element nearest the position; a match's elements are compared
 // from the pattern's last.
+//
+// Follows ICU4C's usearch.cpp: the steps of the search and of a match's
+// bounds. Changed: written again in C; ours are the calls, memory of a
+// fixed size and the refusals ICU lacks.
 
 #include "invariant.h"
 #include "search_boundary.h"

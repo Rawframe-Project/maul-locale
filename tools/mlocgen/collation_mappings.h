@@ -1,5 +1,8 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
+// Copyright (c) 2010-2014, International Business Machines Corporation and others
 //
 // A tailoring's mappings over the root while the builder makes them, and
 // the elements a string has through them, as ICU4C's CollationDataBuilder
@@ -25,6 +28,10 @@
 // closure maps them. A code point's first and last combining classes
 // stand in the discontiguous rule for its one class, as ICU's FCD16
 // values do; completely ignorable elements are left out.
+//
+// Follows ICU4C's collationdatabuilder.cpp and collationiterator.cpp: how
+// a mapping is added and a string's elements are found. Changed: written
+// again in C; ours are the lists that hold the mappings.
 
 #ifndef MLOCGEN_COLLATION_MAPPINGS_H
 #define MLOCGEN_COLLATION_MAPPINGS_H

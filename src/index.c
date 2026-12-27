@@ -1,9 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2009-2014, International Business Machines Corporation and others
 //
 // The alphabetic index: built over a copy of the collator at primary
 // strength (index_build.c), its buckets read and a name's found from the
 // value's bytes (index_value.h).
+//
+// Follows ICU4C's alphaindex.cpp: the collator at primary strength and the
+// search for a name's bucket (getBucketIndex). Changed: written again in
+// C; the index as one value and the compare by keys are ours.
 
 #include "maul-locale/index.h"
 

@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2001-2016, International Business Machines Corporation and others
+// Copyright (c) 1996-2014, International Business Machines Corporation and others
+//
+// Follows ICU4C's ucoleitr.cpp and coleitr.cpp: the halves of an element,
+// their processing and the walk back. Changed: written again in C; ours
+// are the reading in pieces and buffers of a fixed size.
 
 #include "search_elements.h"
 

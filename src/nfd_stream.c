@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2012-2014, International Business Machines Corporation and others
+//
+// Follows ICU4C's utf8collationiterator.cpp: the rule of which part of a
+// segment is normalized, for the offsets alone. Changed: written again in
+// C; ours are the stream.
 
 #include "nfd_stream.h"
 

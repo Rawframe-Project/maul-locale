@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2019 and later: Unicode, Inc. and others
 //
 // Locale distances (locale_distance.h). The table's layout is in
 // locale_tables.h. A language pair not in the table is "*": the default
@@ -8,6 +9,10 @@
 // straight to its region run when its script table was only the default
 // one), each run falling back to its "*" entry; an entry without
 // children ends the lookup with the defaults.
+//
+// Follows ICU4C's locdistance.cpp: the steps of the distance and of the
+// search for the nearest. Changed: written again in C; ours are the table
+// in the place of ICU's trie and its validator.
 
 #include "locale_distance.h"
 

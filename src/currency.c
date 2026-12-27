@@ -1,10 +1,14 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2018 and later: Unicode, Inc. and others
 //
 // Currency formatting: a number formatter's core with the locale's
 // currency pattern, the currency's symbol, separators and names gathered
 // field by field along the locale's chain, its digits, and for a long name
 // or the ISO append a pattern around the number.
+//
+// Follows ICU4C's number_currencysymbols.cpp: which of a currency's texts
+// parsing reads (ParseOf). Changed: written again in C; the rest is ours.
 
 #include "currency.h"
 

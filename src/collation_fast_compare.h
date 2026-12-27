@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2013-2015, International Business Machines Corporation and others
 //
 // The fast Latin compare: ICU4C's CollationFastLatin::compareUTF8 over a
 // unit's table, which answers as the general compare does for text it
@@ -7,6 +9,10 @@
 // general compare does; the first reads every character, so a bail-out
 // comes before any answer. A character's primary comes from its table word
 // (ICU4C keeps an array of them in its settings).
+//
+// Follows ICU4C's collationfastlatin.cpp: the steps of the compare and its
+// options. Changed: written again in C; ours are one reader for each side,
+// the bounds for reordered digits.
 
 #ifndef MLOC_SRC_COLLATION_FAST_COMPARE_H
 #define MLOC_SRC_COLLATION_FAST_COMPARE_H

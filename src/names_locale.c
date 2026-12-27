@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// Copyright (c) 2001-2026 Unicode, Inc. (CLDR's tools)
 //
 // A whole locale's name (maul-locale/names.h), by UTS #35's Locale Display
 // Name Algorithm as CLDR's NameGetter runs it (the generator of CLDR's
@@ -8,6 +9,11 @@
 // variants it left out, the u keys, the t extension and its fields, and
 // the other extensions, joined by the locale's separator and pattern, each
 // name's brackets nested.
+//
+// Follows CLDR's NameGetter.java: the order of a name's parts, the
+// language's longest match, and how each key's value is written. Changed:
+// written again from Java in C, on parsed locales; the data's lookup and
+// the writing are ours.
 
 #include "currency.h"
 #include "data_view.h"

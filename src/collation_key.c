@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
+// Copyright (c) 2001-2014, International Business Machines Corporation and others
+//
+// Follows ICU4C's collationkeys.cpp and bocsu.cpp: the bytes of a key,
+// their constants and the steps that write them. Changed: written again in
+// C; ours are a pass for each level, with nothing buffered.
 
 #include "collation_key.h"
 

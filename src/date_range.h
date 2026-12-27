@@ -1,11 +1,19 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2008-2016, International Business Machines Corporation and others
+// Copyright (c) 1997-2016, International Business Machines Corporation and others
 //
 // Ranges of dates and times (maul-locale/datetime.h): what a range's
 // patterns show, the greatest difference of two values, and the writing of
 // a range as ICU4C's DateIntervalFormat writes it: by its pair's halves,
 // by the fallback around one pattern written for each value, or as one
 // value.
+//
+// Follows ICU4C's dtitvfmt.cpp and smpdtfmt.cpp: the order of the
+// differences, the choice between pair, fallback and one value, and the
+// fields' levels. Changed: written again in C; ours are the writing by
+// compiled patterns and the parts' spans.
 
 #ifndef MLOC_DATE_RANGE_H
 #define MLOC_DATE_RANGE_H

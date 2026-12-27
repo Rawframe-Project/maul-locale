@@ -1,8 +1,14 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2013-2015, International Business Machines Corporation and others
 //
 // The fast Latin table (collation_fast_table.h): ICU4C 79's
 // CollationFastLatinBuilder over elements the lookup gives.
+//
+// Follows ICU4C's collationfastlatinbuilder.cpp: the steps that give and
+// encode the mini elements. Changed: written again in C; ours are the
+// elements read through NFD without a closure, and the section.
 
 #include "collation_fast_table.h"
 

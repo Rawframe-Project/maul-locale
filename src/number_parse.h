@@ -1,9 +1,14 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2018 and later: Unicode, Inc. and others
 //
 // Number parsing: a formatter's text read back as a person types it, as
 // ICU4C's DecimalFormat::parse reads it, into an exact decimal and the
 // offset where the number ended.
+//
+// Follows ICU4C's numparse_impl.cpp and numparse_affixes.cpp: the order of
+// the matchers, the affixes and the greedy run. Changed: written again in
+// C; ours are the list of a fixed size and the exact decimal.
 
 #ifndef MLOC_NUMBER_PARSE_H
 #define MLOC_NUMBER_PARSE_H

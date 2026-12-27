@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2009-2014, International Business Machines Corporation and others
+//
+// Follows ICU4C's alphaindex.cpp: the steps that gather, filter and thin
+// the labels and make the buckets. Changed: written again in C; ours are
+// the value's layout and memory of a fixed size.
 
 #include "index_labels.h"
 

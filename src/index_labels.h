@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2009-2014, International Business Machines Corporation and others
 //
 // An index's candidates, as ICU4C's AlphabeticIndex::init gathers them:
 // the initial labels (the collator's U+FDD0 contractions, with A to Z when
@@ -7,6 +9,10 @@
 // the script boundaries (the root's U+FDD1 contractions whose second code
 // point is a letter or unassigned). They are held where they are found,
 // sorted and filtered by index_build.c.
+//
+// Follows ICU4C's alphaindex.cpp: the steps that gather, filter and thin
+// the labels and make the buckets. Changed: written again in C; ours are
+// the value's layout and memory of a fixed size.
 
 #ifndef MLOC_SRC_INDEX_LABELS_H
 #define MLOC_SRC_INDEX_LABELS_H

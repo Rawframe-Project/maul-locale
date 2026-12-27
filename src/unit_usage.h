@@ -1,8 +1,13 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2020 and later: Unicode, Inc. and others
 //
 // Units formatted for a usage, as ICU's UsagePrefsHandler formats them:
 // the output unit chosen by the value from the locale's preferences.
+//
+// Follows ICU4C's units_router.cpp: the steps that choose the unit for a
+// value and its rounding. Changed: written again in C; ours are exact
+// arithmetic and the formatter.
 
 #ifndef MLOC_UNIT_USAGE_H
 #define MLOC_UNIT_USAGE_H

@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Apache-2.0
 // Copyright (c) 2026 Sirac Ozmen
+// By Edward M. Reingold and Nachum Dershowitz, who retain all rights to
+// their functions except as granted in the License (CALENDRICA 4.0)
 //
 // The astronomy of the Chinese and Korean calendars (calendar_astro.h).
 // Every value is an integer: days and degrees scaled by 2^32 (some sums
@@ -7,6 +9,11 @@
 // to 128 bits and rounded to nearest. The terms are Calendrical
 // Calculations' (its new-moon, solar-longitude, aberration, nutation and
 // ephemeris-correction functions), written as the book's decimals.
+//
+// Follows the Lisp functions of Calendrical Calculations (calendar.l;
+// Apache License 2.0, LICENSES/Apache-2.0-calendrical-calculations.txt):
+// the tables of terms and the steps over them. Changed: written again in
+// C; ours are the integer fixed point, the sines and the bounds.
 
 #include "calendar_astro.h"
 

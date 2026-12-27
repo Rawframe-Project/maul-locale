@@ -1,5 +1,11 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 # Copyright (c) 2026 Sirac Ozmen
+# © 2016 and later: Unicode, Inc. and others
+# Copyright (c) 2010-2014, International Business Machines Corporation and others
+#
+# Follows ICU4C's collation.cpp: a primary moved on by an offset (add;
+# incTwoBytePrimaryByOffset, incThreeBytePrimaryByOffset). Changed: written
+# again in Python; the rest is ours.
 
 """Queries for the root elements' differential.
 

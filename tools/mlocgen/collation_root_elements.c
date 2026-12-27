@@ -1,9 +1,17 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
+// Copyright (c) 2013-2014, International Business Machines Corporation and others
 //
 // The root elements (collation_root_elements.h), ported from ICU4C's
 // CollationBaseDataBuilder (addRootElement, buildRootElementsTable,
 // writeRootElementsRange) and CollationRootElements.
+//
+// Follows ICU4C's collationbasedatabuilder.cpp and
+// collationrootelements.cpp: the table's format, its making and its
+// queries. Changed: written again in C; ours are the data structures and
+// the errors.
 
 #include "collation_root_elements.h"
 

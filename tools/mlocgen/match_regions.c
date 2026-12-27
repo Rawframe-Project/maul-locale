@@ -1,9 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // Region partitions (match_regions.h). Regions are visited in the order
 // of their codes' text, three digits before two letters, as ICU's sorted
 // maps visit them, so the partitions get the same characters as ICU's.
+//
+// Follows ICU's cldr-to-icu tool (DistanceTable, LocaleDistanceMapper,
+// PartitionInfo, TerritoryContainment): the steps that build and prune the
+// table and part the regions. Changed: written again in C; ours are the
+// data structures and the unit's layout.
 
 #include "match_regions.h"
 

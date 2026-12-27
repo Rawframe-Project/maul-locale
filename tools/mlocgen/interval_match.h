@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2008-2016, International Business Machines Corporation and others
 //
 // Date interval patterns resolved for a skeleton as ICU4C's
 // DateIntervalFormat resolves them when it is made: the locale's
@@ -7,6 +9,10 @@
 // part, widened to the skeleton, split into the halves the earlier and the
 // later value write, and the fallbacks where no item serves. Patterns are
 // UTF-8.
+//
+// Follows ICU4C's dtitvfmt.cpp, dtitvinf.cpp and smpdtfmt.cpp: the steps
+// that find and widen a pattern, and the fields' levels. Changed: written
+// again in C; ours are the data structures and UTF-8 text.
 
 #ifndef MLOCGEN_INTERVAL_MATCH_H
 #define MLOCGEN_INTERVAL_MATCH_H

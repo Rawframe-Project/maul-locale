@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // The region partitions of language matching, as ICU's cldr-to-icu tool
 // builds them (TerritoryContainment and PartitionInfo): the leaf regions
@@ -9,6 +10,11 @@
 // (a macro region to those of its leaves). A partition is one character
 // from '0'. A region with leaves is a macro region unless a group marks it
 // as a grouping (EU, 419), as ICU's Region types them.
+//
+// Follows ICU's cldr-to-icu tool (DistanceTable, LocaleDistanceMapper,
+// PartitionInfo, TerritoryContainment): the steps that build and prune the
+// table and part the regions. Changed: written again in C; ours are the
+// data structures and the unit's layout.
 
 #ifndef MLOCGEN_MATCH_REGIONS_H
 #define MLOCGEN_MATCH_REGIONS_H

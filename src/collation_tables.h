@@ -1,5 +1,8 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2010-2014, International Business Machines Corporation and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
 //
 // The root collation unit, shared by the library, which reads it, and the
 // generator, which writes it; the readers are inline. All numbers are
@@ -62,6 +65,10 @@
 //   code points name a list.
 //
 // A data layout: tools/check_data_format.py watches this header.
+//
+// Follows ICU4C's collation.h, collation.cpp and collationdata.cpp: the
+// elements' encoding and the arithmetic of primaries. Changed: written
+// again in C; ours are the units' layout and validators.
 
 // A tailoring is a unit over the root in the same encoding:
 //

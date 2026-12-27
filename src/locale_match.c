@@ -1,9 +1,13 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2019 and later: Unicode, Inc. and others
 //
 // Language matching: ICU's LocaleMatcher over the LSRs of locale_lsr.h and
 // the distances of locale_distance.h. An entry is an LSR, stored as its
 // bytes.
+//
+// Follows ICU4C's localematcher.cpp: the steps of the matcher. Changed:
+// written again in C; ours are the caller's memory and the calls.
 
 #include "bytes.h"
 #include "data_view.h"

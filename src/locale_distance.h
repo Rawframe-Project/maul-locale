@@ -1,11 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2019 and later: Unicode, Inc. and others
 //
 // Locale distances: the matching table, its validator, and the search for
 // the nearest of a list of LSRs, ported from ICU's
 // LocaleDistance.getBestIndexAndDistance. Distances are shifted by 3 bits;
 // the low bits hold the micro distance of subtags one tag gave and the
 // other did not.
+//
+// Follows ICU4C's locdistance.cpp: the steps of the distance and of the
+// search for the nearest. Changed: written again in C; ours are the table
+// in the place of ICU's trie and its validator.
 
 #ifndef MLOC_LOCALE_DISTANCE_H
 #define MLOC_LOCALE_DISTANCE_H

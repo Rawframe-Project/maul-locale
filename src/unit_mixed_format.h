@@ -1,8 +1,14 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2004-2016, International Business Machines Corporation and others
 //
 // Mixed units formatted ("5 ft, 3 in"), as ICU's
 // MixedUnitLongNameHandler formats them.
+//
+// Follows ICU4C's number_longnames.cpp and measfmt.cpp: the steps of a
+// mixed unit and of the numeric form. Changed: written again in C; ours
+// are the exact split and the writing.
 
 #ifndef MLOC_UNIT_MIXED_FORMAT_H
 #define MLOC_UNIT_MIXED_FORMAT_H

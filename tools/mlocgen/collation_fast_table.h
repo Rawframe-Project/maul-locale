@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2013-2015, International Business Machines Corporation and others
 //
 // The fast Latin table of a unit (src/collation_fast_latin.h), as ICU4C's
 // CollationFastLatinBuilder builds it, from the elements the builder's
@@ -12,6 +14,10 @@
 // always looked at; a character after a prefix, an element the format
 // cannot hold, more than two elements or a contraction that goes on past a
 // pair bails out.
+//
+// Follows ICU4C's collationfastlatinbuilder.cpp: the steps that give and
+// encode the mini elements. Changed: written again in C; ours are the
+// elements read through NFD without a closure, and the section.
 
 #ifndef MLOCGEN_COLLATION_FAST_TABLE_H
 #define MLOCGEN_COLLATION_FAST_TABLE_H

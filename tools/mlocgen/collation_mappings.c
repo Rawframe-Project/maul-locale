@@ -1,10 +1,17 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
+// Copyright (c) 2010-2014, International Business Machines Corporation and others
 //
 // A tailoring's mappings over the root (collation_mappings.h). The
 // lookup follows the runtime's iterator (src/collation_iterator.c) over
 // lists gathered from the root or the tailoring, and ICU4C's
 // CollationDataBuilder where a prefix has contractions only.
+//
+// Follows ICU4C's collationdatabuilder.cpp and collationiterator.cpp: how
+// a mapping is added and a string's elements are found. Changed: written
+// again in C; ours are the lists that hold the mappings.
 
 #include "collation_mappings.h"
 

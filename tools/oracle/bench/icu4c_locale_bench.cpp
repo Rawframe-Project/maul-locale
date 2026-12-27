@@ -1,11 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // ICU4C 74 baseline for Maul Locale's locale part: the inputs of
 // maul-locale/bench/bench_main.c. ICU4C has no API for CLDR's parent
 // locales outside resource bundles, so "parent" is left out; its
 // regional values come from separate calls (measurement system, paper
 // size, a calendar's first day and minimal days).
+//
+// The supported locales to match are a list of ICU's
+// localeMatcherTest.txt; the rest is ours.
 #include <cstdio>
 #include <ctime>
 #include <unicode/localematcher.h>

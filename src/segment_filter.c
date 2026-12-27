@@ -1,10 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2014-2015, International Business Machines Corporation and others
 //
 // The segmenter's filters (segmenter.h): the suppressions, as ICU4C's
 // FilteredBreakIterator applies them (segment_tables.h), and Japanese's
 // rules 13.3 and 13.4. The text at hand is the window, the last bytes of the
 // earlier pieces, then the current piece.
+//
+// Follows ICU4C's filteredbrk.cpp: the steps that decide whether a
+// suppression holds. Changed: written again in C; ours are the walk over
+// sorted entries, text fed in pieces, and the Japanese rules.
 
 #include "bytes.h"
 #include "invariant.h"

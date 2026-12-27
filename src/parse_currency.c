@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2002-2016, International Business Machines Corporation and others
 //
 // The currency matcher (parse_currency.h), ICU4C 79's
 // CombinedCurrencyMatcher: the currency's symbol as written, its code in
@@ -7,6 +9,10 @@
 // uprv_parseCurrency over the chain's currencies: the longest of their
 // names uppercased as the input is, or of their symbols (with root's
 // equivalent signs) and codes as written, a name winning a tie.
+//
+// Follows ICU4C's numparse_currency.cpp and ucurr.cpp: the steps of the
+// matcher and the search over names. Changed: written again in C; ours are
+// the search without a list built first, and the code after a symbol.
 
 #include "parse_currency.h"
 

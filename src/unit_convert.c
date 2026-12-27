@@ -1,11 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2020 and later: Unicode, Inc. and others
 //
 // Exact unit conversion (unit_convert.h). A value in flight is
 // ±a / b * 10^e with a and b fixed-width integers and e kept apart, so a
 // decimal of any exponent scales without the integers growing; an
 // offset needs the power folded in first, and fails only when the
 // integers cannot hold it.
+//
+// Follows ICU4C's units_converter.cpp: the steps between a Beaufort force
+// and a speed. Changed: written again in C; ours are the exact arithmetic,
+// and all other conversions.
 
 #include "unit_convert.h"
 

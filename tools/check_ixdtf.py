@@ -454,7 +454,7 @@ SHOW_TIME_ZONE = ["zone-auto", "zone-never", "zone-critical"]
 
 def iso_date(day):
     # mlocDate's day 1 is 0001-01-01; days from 1970 by Hinnant's
-    # civil_from_days.
+    # civil_from_days, which he gave to the public domain.
     z = day - 719163 + 719468
     era = z // 146097
     doe = z - era * 146097

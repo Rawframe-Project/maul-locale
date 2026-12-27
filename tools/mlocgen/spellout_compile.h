@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1997-2015, International Business Machines Corporation and others
 //
 // Compiles one group of CLDR's rule-based number format rules (an
 // rbnfRules block in ICU's syntax) as ICU4C 79's RuleBasedNumberFormat
@@ -10,6 +12,10 @@
 // few it takes that the library does not (a fraction rule set used
 // before it is known as one, a substitution inside a plural block), are
 // refused with a message.
+//
+// Follows ICU4C's rbnf.cpp, nfrs.cpp, nfrule.cpp and nfsubs.cpp: the steps
+// that read a rule. Changed: written again in C; ours are the data
+// structures and the errors.
 
 #ifndef MLOCGEN_SPELLOUT_COMPILE_H
 #define MLOCGEN_SPELLOUT_COMPILE_H

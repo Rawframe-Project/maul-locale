@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Apache-2.0
 // Copyright (c) 2026 Sirac Ozmen
+// By Edward M. Reingold and Nachum Dershowitz, who retain all rights to
+// their functions except as granted in the License (CALENDRICA 4.0)
 //
 // The Chinese and Korean (Dangi) calendars, after Calendrical
 // Calculations: a month begins on the day of a new moon in China's or
@@ -8,6 +10,12 @@
 // major solar term is the leap month. Built on calendar_astro.h. A year is
 // numbered by the Gregorian year whose July 1 it holds, as Temporal and
 // ICU4X number it.
+//
+// Follows the Lisp functions of Calendrical Calculations (calendar.l;
+// Apache License 2.0, LICENSES/Apache-2.0-calendrical-calculations.txt):
+// the zones, the solstice and the rule of the leap month. Changed: written
+// again in C; ours are the year's structure and its months made one after
+// another.
 
 #ifndef MLOC_CALENDAR_CHINESE_H
 #define MLOC_CALENDAR_CHINESE_H
