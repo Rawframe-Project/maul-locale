@@ -2,7 +2,8 @@
 // Copyright (c) 2026 Sirac Ozmen
 //
 // The catalog's hashes: XXH64 as its specification defines it (xxHash's
-// xxhash_spec.md), and the minimal perfect hash's slot of a key's hash
+// xxhash_spec.md, copyright (c) Yann Collet, whose algorithm and
+// constants it is), and the minimal perfect hash's slot of a key's hash
 // under its bucket's pilot. Shared by the library, which looks keys up,
 // and the catalog tool, which builds the tables; inline, so that the tool
 // needs none of the library's internals.

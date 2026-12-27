@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2009-2014, International Business Machines Corporation and others
+//
+// Follows ICU4C's alphaindex.cpp (addIndexExemplars): the steps that make
+// labels of exemplars, and the Hangul and Ethiopic letters kept. Changed:
+// written again in C; the rest is ours.
 
 #include "index_gen.h"
 

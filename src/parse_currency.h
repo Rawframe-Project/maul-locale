@@ -1,10 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2002-2016, International Business Machines Corporation and others
 //
 // Currency parsing: ICU4C 79's CombinedCurrencyMatcher, which reads a
 // currency formatter's currency (its symbol, its code, its long names) or,
 // for any currency, the symbols, codes and names the locale's chain gives,
 // as uprv_parseCurrency reads them.
+//
+// Follows ICU4C's numparse_currency.cpp and ucurr.cpp: the steps of the
+// matcher and the search over names. Changed: written again in C; ours are
+// the search without a list built first, and the code after a symbol.
 
 #ifndef MLOC_PARSE_CURRENCY_H
 #define MLOC_PARSE_CURRENCY_H

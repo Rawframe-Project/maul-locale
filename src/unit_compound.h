@@ -1,9 +1,14 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // Unit name patterns: a unit's patterns per plural category, those of a
 // unit CLDR names, or built from the compound patterns as ICU's
 // LongNameHandler::forArbitraryUnit builds them.
+//
+// Follows ICU4C's number_longnames.cpp: the steps that build a unit's name
+// and gender from its parts. Changed: written again in C; ours are the
+// tables read and memory of a fixed size.
 
 #ifndef MLOC_UNIT_COMPOUND_H
 #define MLOC_UNIT_COMPOUND_H

@@ -1,5 +1,8 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
+// Copyright (c) 2001-2014, International Business Machines Corporation and others
 //
 // Sort keys, byte for byte as ICU4C's
 // CollationKeys::writeSortKeyUpToQuaternary and
@@ -10,6 +13,10 @@
 // 00. Nothing is buffered: each level reads the text again and writes into
 // the caller's bytes, and a backwards segment is reversed where it was
 // written.
+//
+// Follows ICU4C's collationkeys.cpp and bocsu.cpp: the bytes of a key,
+// their constants and the steps that write them. Changed: written again in
+// C; ours are a pass for each level, with nothing buffered.
 
 #ifndef MLOC_SRC_COLLATION_KEY_H
 #define MLOC_SRC_COLLATION_KEY_H

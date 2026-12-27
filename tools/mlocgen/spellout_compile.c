@@ -1,9 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1997-2015, International Business Machines Corporation and others
 //
 // The rule compiler (spellout_compile.h). Each step follows the ICU4C
 // 79 function named in its comment; positions are bytes of UTF-8 where
 // ICU's are UTF-16 units, which only the descriptor's length reads.
+//
+// Follows ICU4C's rbnf.cpp, nfrs.cpp, nfrule.cpp and nfsubs.cpp: the steps
+// that read a rule. Changed: written again in C; ours are the data
+// structures and the errors.
 
 #include "spellout_compile.h"
 

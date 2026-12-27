@@ -162,7 +162,7 @@ static int AddFractions(const XmlNode* data, DataFile* file, char* errorOut, siz
 }
 
 // The days from the Unix epoch's to a proleptic Gregorian date (Howard
-// Hinnant's days_from_civil).
+// Hinnant's days_from_civil, which he gave to the public domain).
 static int32_t DaysFromCivil(int32_t year, int32_t month, int32_t day)
 {
     year -= month <= 2;

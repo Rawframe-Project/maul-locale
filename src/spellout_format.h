@@ -1,10 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1997-2015, International Business Machines Corporation and others
 //
 // The spell-out engine: a rule set of a compiled group run on an exact
 // decimal, as ICU4C 79's NFRuleSet::format and NFRule::doFormat run it,
 // its int64_t path for integers that fit and its double path, made exact,
 // for the rest.
+//
+// Follows ICU4C's nfrs.cpp, nfrule.cpp and nfsubs.cpp: the choice of a
+// rule and what each substitution passes on. Changed: written again in C;
+// ours are the compiled rules and exact decimals.
 
 #ifndef MLOC_SPELLOUT_FORMAT_H
 #define MLOC_SPELLOUT_FORMAT_H

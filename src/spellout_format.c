@@ -1,11 +1,17 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1997-2015, International Business Machines Corporation and others
 //
 // The spell-out engine (spellout_format.h). Each function follows the
 // ICU4C 79 function named in its comment. ICU runs a value that fits
 // int64_t on its integer path and anything else as a double; here the
 // double path runs on the exact decimal, with the same rules for which
 // rule applies and what each substitution passes on.
+//
+// Follows ICU4C's nfrs.cpp, nfrule.cpp and nfsubs.cpp: the choice of a
+// rule and what each substitution passes on. Changed: written again in C;
+// ours are the compiled rules and exact decimals.
 
 #include "spellout_format.h"
 

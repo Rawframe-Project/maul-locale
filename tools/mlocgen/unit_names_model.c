@@ -1,7 +1,12 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // The unit names as ICU's data gives them (unit_names_model.h).
+//
+// Follows ICU4C's number_longnames.cpp: where each name is looked for (its
+// resource sinks). Changed: written again in C; ours are reading the names
+// from CLDR's XML.
 
 #include "unit_names_model.h"
 

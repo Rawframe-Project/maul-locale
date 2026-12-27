@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
+// Copyright (c) 2013-2015, International Business Machines Corporation and others
+//
+// Follows ICU4C's collationdata.cpp and collationsettings.cpp: the steps
+// that place the scripts and make the table. Changed: written again in C;
+// ours are the check of an overflow and memory of a fixed size.
 
 #include "collation_reorder.h"
 

@@ -1,9 +1,14 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2020 and later: Unicode, Inc. and others
 //
 // Unit identifiers in their normal form: parsed into the unit table's
 // single units, merged and sorted as ICU's MeasureUnit normalizes them,
 // and written back.
+//
+// Follows ICU4C's measunit_extra.cpp: the order of a product's units and
+// the text written for them. Changed: written again in C; ours are the
+// unit table and its reader.
 
 #ifndef MLOC_UNIT_NORMAL_H
 #define MLOC_UNIT_NORMAL_H

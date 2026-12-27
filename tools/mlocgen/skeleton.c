@@ -1,9 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2007-2016, International Business Machines Corporation and others
 //
 // Date skeletons matched to patterns (skeleton.h), following ICU's
 // DateTimePatternGenerator step by step, so that the patterns equal
 // those CLDR's own generator and ICU give for the same data.
+//
+// Follows ICU4C's dtptngen.cpp: the table of field types and every step of
+// the matching. Changed: written again in C; ours are the data structures
+// and UTF-8 text.
 
 #include "skeleton.h"
 

@@ -1,10 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2008-2016, International Business Machines Corporation and others
 //
 // Date interval patterns resolved as ICU4C 79's DateIntervalFormat
 // resolves them (interval_match.h; ICU4C's dtitvfmt.cpp and dtitvinf.cpp).
 // Patterns are UTF-8; every letter is ASCII, so the byte loops below see
 // the letters ICU's UTF-16 loops see.
+//
+// Follows ICU4C's dtitvfmt.cpp, dtitvinf.cpp and smpdtfmt.cpp: the steps
+// that find and widen a pattern, and the fields' levels. Changed: written
+// again in C; ours are the data structures and UTF-8 text.
 
 #include "interval_match.h"
 

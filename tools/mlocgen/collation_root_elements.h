@@ -1,5 +1,8 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
+// Copyright (c) 2013-2014, International Business Machines Corporation and others
 //
 // The root elements the tailoring builder reads, as ICU4C's
 // CollationBaseDataBuilder::buildRootElementsTable makes them and its
@@ -15,6 +18,11 @@
 // common weights, is its first and last primary, the last carrying the
 // step; Han's primaries are such runs. A sentinel above every primary
 // ends the table. The table is built in the generator, never shipped.
+//
+// Follows ICU4C's collationbasedatabuilder.cpp and
+// collationrootelements.cpp: the table's format, its making and its
+// queries. Changed: written again in C; ours are the data structures and
+// the errors.
 
 #ifndef MLOCGEN_COLLATION_ROOT_ELEMENTS_H
 #define MLOCGEN_COLLATION_ROOT_ELEMENTS_H

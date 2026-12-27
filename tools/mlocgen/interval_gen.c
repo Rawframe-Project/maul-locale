@@ -1,11 +1,17 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2008-2016, International Business Machines Corporation and others
 //
 // A calendar's interval set in a locale (interval_gen.h): the skeleton
 // of each option (a date entry's classical skeleton; a standard format's
 // own skeleton, as DateTimePatternGenerator::staticGetSkeleton reads a
 // pattern; a time's clock, precision and zone letters), resolved with
 // the locale's intervalFormats and its Gregorian medium date-time glue.
+//
+// Follows ICU4C's dtitvfmt.cpp: how a date's skeleton is prefixed for a
+// range of date-times (initializePattern). Changed: written again in C; the
+// rest is ours.
 
 #include "interval_gen.h"
 

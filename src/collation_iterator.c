@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2010-2014, International Business Machines Corporation and others
+//
+// Follows ICU4C's collationiterator.cpp: the steps of contractions,
+// skipped marks and numeric runs. Changed: written again in C; ours are
+// the data structures and reading through the FCD and NFD streams.
 
 #include "collation_iterator.h"
 

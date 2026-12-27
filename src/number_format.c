@@ -1,7 +1,11 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2018 and later: Unicode, Inc. and others
 //
 // The formatting the number formatters share (number_format.h).
+//
+// Follows ICU4C's numrange_impl.cpp: which affixes a range writes once and
+// where it is spaced. Changed: written again in C; the rest is ours.
 
 #include "number_format.h"
 

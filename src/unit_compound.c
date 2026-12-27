@@ -1,11 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // Unit name patterns (unit_compound.h), following ICU4C 79's
 // number_longnames.cpp step by step: forArbitraryUnit splits the
 // normalized unit at "per", processPatternTimes builds each side from
 // its single units (prefix, power, then "times"), and the per-unit
 // pattern joins them.
+//
+// Follows ICU4C's number_longnames.cpp: the steps that build a unit's name
+// and gender from its parts. Changed: written again in C; ours are the
+// tables read and memory of a fixed size.
 
 #include "unit_compound.h"
 

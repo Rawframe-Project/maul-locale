@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Apache-2.0
 // Copyright (c) 2026 Sirac Ozmen
+// By Edward M. Reingold and Nachum Dershowitz, who retain all rights to
+// their functions except as granted in the License (CALENDRICA 4.0)
 //
 // The astronomy of the Chinese and Korean calendars: new moons and the
 // sun's longitude after Reingold and Dershowitz's Calendrical Calculations
@@ -15,6 +17,11 @@
 // Past 50 centuries from 2000 (the years -3000 and 7000) two fits are
 // held at their values there: the ephemeris correction, and the new
 // moon's eccentricity factor.
+//
+// Follows the Lisp functions of Calendrical Calculations (calendar.l;
+// Apache License 2.0, LICENSES/Apache-2.0-calendrical-calculations.txt):
+// the tables of terms and the steps over them. Changed: written again in
+// C; ours are the integer fixed point, the sines and the bounds.
 
 #ifndef MLOC_CALENDAR_ASTRO_H
 #define MLOC_CALENDAR_ASTRO_H

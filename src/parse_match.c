@@ -1,9 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2018 and later: Unicode, Inc. and others
 //
 // The matchers of number parsing (parse_match.h), each as ICU4C 79's of
 // the same name reads: symbols, ignorables, code points, the decimal
 // digits with their separators, the exponent, and the affixes as series.
+//
+// Follows ICU4C's numparse_decimal.cpp, numparse_symbols.cpp,
+// numparse_scientific.cpp and numparse_affixes.cpp: the steps of each
+// matcher. Changed: written again in C; ours are UTF-8 text, the sets'
+// tables and the exact decimal.
 
 #include "parse_match.h"
 

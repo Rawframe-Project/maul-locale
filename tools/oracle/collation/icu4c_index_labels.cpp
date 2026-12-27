@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2009-2014, International Business Machines Corporation and others
 //
 // The index labels in the data
 // against ICU4C's: reads a locale tag a line and writes the set
@@ -14,6 +16,10 @@
 // fallback, by truncation or to root).
 //   g++ -O2 -I$ICU/include icu4c_index_labels.cpp -L$ICU/lib -licui18n \
 //       -licuuc -licudata -o icu_index_labels (run with LD_LIBRARY_PATH=$ICU/lib)
+//
+// Follows ICU4C's alphaindex.cpp (addIndexExemplars): the steps that make
+// labels of exemplars, and the Hangul and Ethiopic letters kept. Changed:
+// cut to what the comparison needs; the rest is ours.
 #include "unicode/coll.h"
 #include "unicode/tblcoll.h"
 #include "unicode/ulocdata.h"

@@ -1,7 +1,12 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2003-2015, International Business Machines Corporation and others
 //
 // Umm al-Qura (calendar_umalqura.h).
+//
+// The table of month lengths is ICU4C's (islamcal.cpp), packed otherwise;
+// the rest is ours.
 
 #include "calendar_umalqura.h"
 

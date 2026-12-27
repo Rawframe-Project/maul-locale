@@ -1,7 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2000-2016, International Business Machines Corporation and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
 //
 // The root collation unit (collation_unit.h).
+//
+// Follows ICU4C's genuca.cpp, collationbasedatabuilder.cpp and
+// collationdatabuilder.cpp: which ranges become offsets, and the script
+// starts. Changed: written again in C; ours are the unit's layout and its
+// writer.
 
 #include "collation_unit.h"
 

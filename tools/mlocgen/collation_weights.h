@@ -1,11 +1,17 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1999-2015, International Business Machines Corporation and others
 //
 // The tailoring builder's weight allocator, as ICU4C's CollationWeights
 // allocates: n weights strictly between two weights of a level, each of
 // one to four bytes (left-aligned in 32 bits), within the bytes each
 // position allows, as short as the gap permits. A gap too small is
 // refused, never wrapped.
+//
+// Follows ICU4C's collationweights.cpp: the ranges and every step of the
+// allocation. Changed: written again in C; ours are the division into
+// functions and the refusals.
 
 #ifndef MLOCGEN_COLLATION_WEIGHTS_H
 #define MLOCGEN_COLLATION_WEIGHTS_H

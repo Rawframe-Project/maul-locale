@@ -1,11 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2018 and later: Unicode, Inc. and others
 //
 // The parse sets (parse_gen.h). Root's parseLenients are read from its
 // chains, as ICU's ParseDataSink reads its root bundle: the general and
 // number scopes, each set filed by the symbol it stands for; the fixed
 // sets are ICU's (static_unicode_sets.cpp), their properties Maul
 // Unicode's.
+//
+// Follows ICU4C's static_unicode_sets.cpp: which sets parsing reads and
+// what the fixed ones hold. Changed: written again in C; ours are reading
+// root's from CLDR's XML, and the tables.
 
 #include "parse_gen.h"
 

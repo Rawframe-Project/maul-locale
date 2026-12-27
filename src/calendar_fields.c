@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Sirac Ozmen
+// Copyright (c) 2017 ECMA TC39 and contributors
 //
 // Dates from fields given by name (maul-locale/calendar.h): Temporal's
 // PlainDate.with, its fields merged as CalendarMergeFields merges them,
 // and the Intl Era and Month Code proposal's
 // NonISOMonthDayToISOReferenceDate.
+//
+// The table of reference years is that of TC39's Intl era and month code
+// proposal (MIT License, LICENSES/MIT-tc39-intl-era-monthcode.txt),
+// written again in C; the rest is ours.
 
 #include "calendar_year.h"
 #include "invariant.h"

@@ -1,10 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2020 and later: Unicode, Inc. and others
 //
 // Unit preferences (UTS #35 Part 6, Unit Preferences): the unit a locale
 // prefers for a usage, chosen from the input unit's quantity, the usage,
 // the region and the value, and the value split exactly across a mixed
 // unit's parts.
+//
+// Follows ICU4C's measunit_extra.cpp and units_router.cpp: the order in
+// which a unit's quantity is looked up, and the default rounding. Changed:
+// written again in C; ours are the preferences and the exact split.
 
 #include "unit_prefs.h"
 

@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2020 and later: Unicode, Inc. and others
 //
 // Units formatted for a usage (unit_usage.h). The formatter keeps the
 // input unit and every output its route may choose (CLDR's unit
@@ -8,6 +9,10 @@
 // split across a mixed output's parts, and rounded by the formatter's
 // precision, else the preference's increment, else to an integer of at
 // least two significant digits, as ICU's UnitsRouter.
+//
+// Follows ICU4C's units_router.cpp: the steps that choose the unit for a
+// value and its rounding. Changed: written again in C; ours are exact
+// arithmetic and the formatter.
 
 #include "unit_usage.h"
 

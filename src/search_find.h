@@ -1,9 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2001-2015, International Business Machines Corporation and others
 //
 // What collation search's two directions share: the searcher's layout,
 // ICU4C 79's buffer of the text's elements (CEIBuffer), its element
 // comparison (compareCE64s), its midcluster rule and its identical check.
+//
+// Follows ICU4C's usearch.cpp: the buffer of elements, the element compare
+// and the mid-cluster rule. Changed: written again in C; ours are the
+// ring's layout and its bounds.
 
 #ifndef MLOC_SRC_SEARCH_FIND_H
 #define MLOC_SRC_SEARCH_FIND_H

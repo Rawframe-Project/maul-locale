@@ -1,9 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1997-2015, International Business Machines Corporation and others
 //
 // Spell-out parsing: text read back by a formatter's group of rules as
 // ICU4C 79's strict RuleBasedNumberFormat::parse reads it, the value
 // exact.
+//
+// Follows ICU4C's nfrs.cpp, nfrule.cpp and nfsubs.cpp: the steps of the
+// search and the bounds of each substitution. Changed: written again in C;
+// ours are the compiled rules, exact decimals, and the memory and limit of
+// the search.
 
 #ifndef MLOC_SPELLOUT_PARSE_H
 #define MLOC_SPELLOUT_PARSE_H

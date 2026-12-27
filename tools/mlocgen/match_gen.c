@@ -1,10 +1,16 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // The match unit (match_gen.h). A node holds the distance of the pairs
 // so far and its cells, one per (desired, supported) pair of the next
 // subtag; "*" is the pair of any two. Partitions come from
 // match_regions.h.
+//
+// Follows ICU's cldr-to-icu tool (DistanceTable, LocaleDistanceMapper,
+// PartitionInfo, TerritoryContainment): the steps that build and prune the
+// table and part the regions. Changed: written again in C; ours are the
+// data structures and the unit's layout.
 
 #include "match_gen.h"
 

@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2013-2015, International Business Machines Corporation and others
 //
 // CLDR's collation rule strings (UTS #35 part 5 section 3), read as
 // ICU4C's CollationRuleParser reads them, into a list the tailoring
@@ -7,6 +9,10 @@
 // does, \uhhhh, \Uhhhhhhhh, \x{h...} and \\ are decoded first; then a
 // backslash escapes one code point outside apostrophes. Every refusal
 // names the byte of the rule string where it happened.
+//
+// Follows ICU4C's collationruleparser.cpp: the steps of the parser and its
+// messages. Changed: written again in C; ours are the list of rules in the
+// place of calls, and the errors' offsets.
 
 #ifndef MLOCGEN_COLLATION_RULES_H
 #define MLOCGEN_COLLATION_RULES_H

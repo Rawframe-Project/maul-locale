@@ -1,5 +1,8 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2007-2016, International Business Machines Corporation and others
+// Copyright (c) 2008-2016, International Business Machines Corporation and others
 //
 // A locale's date patterns read from CLDR into a pattern generator
 // (skeleton.h) as ICU's DateTimePatternGenerator reads them: the
@@ -7,6 +10,10 @@
 // up its parents and through root's calendar aliases, the atTime glue,
 // appendItems, the field names, the decimal separator and the hour
 // letters of the locale's region (supplementalData's timeData).
+//
+// Follows ICU4C's dtptngen.cpp and dtitvinf.cpp: the order in which
+// patterns are read, and the names of the requests. Changed: written again
+// in C; ours are reading them from CLDR's XML.
 
 #ifndef MLOCGEN_DATE_SOURCE_H
 #define MLOCGEN_DATE_SOURCE_H

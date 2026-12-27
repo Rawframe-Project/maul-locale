@@ -1,11 +1,19 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2008-2016, International Business Machines Corporation and others
+// Copyright (c) 1997-2016, International Business Machines Corporation and others
 //
 // Ranges of dates and times (date_range.h), as ICU4C's DateIntervalFormat
 // writes them (formatImpl, fallbackFormat): the parts of a value belong
 // to it where the other value's writing shows the same kinds of field,
 // from the first such field to the last, as ICU's spans
 // (FormattedValueStringBuilderImpl::addOverlapSpans) mark them.
+//
+// Follows ICU4C's dtitvfmt.cpp and smpdtfmt.cpp: the order of the
+// differences, the choice between pair, fallback and one value, and the
+// fields' levels. Changed: written again in C; ours are the writing by
+// compiled patterns and the parts' spans.
 
 #include "date_range.h"
 

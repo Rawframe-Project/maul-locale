@@ -1,5 +1,8 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Apache-2.0
 // Copyright (c) 2026 Sirac Ozmen
+// By Edward M. Reingold and Nachum Dershowitz, who retain all rights to
+// their functions except as granted in the License (CALENDRICA 4.0)
+// Copyright 2023 The Unicode Consortium
 //
 // The arithmetic calendars: a day to its year, month and day and back,
 // after Reingold and Dershowitz's Calendrical Calculations, with Persian's
@@ -8,6 +11,16 @@
 // function takes a Gregorian-based, Coptic, Ethiopic, Indian, Persian or
 // tabular Islamic calendar (the other calendars' files use the Gregorian)
 // and values in Temporal's range.
+//
+// Follows the Lisp functions of Calendrical Calculations (calendar.l;
+// Apache License 2.0, LICENSES/Apache-2.0-calendrical-calculations.txt):
+// the Coptic, Ethiopic and tabular Islamic calendars and the year of a
+// day. The Persian calendar and its table of years follow ICU4X's
+// calendrical_calculations (persian.rs; Apache License 2.0,
+// LICENSES/Apache-2.0-icu4x-calendrical-calculations.txt). The Gregorian
+// day functions are Howard Hinnant's days_from_civil and civil_from_days,
+// whose formulas he gave to the public domain. Changed: written again in
+// C; the Indian calendar and the rest are ours.
 
 #ifndef MLOC_CALENDAR_ARITH_H
 #define MLOC_CALENDAR_ARITH_H

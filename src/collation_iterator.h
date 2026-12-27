@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2010-2014, International Business Machines Corporation and others
 //
 // The collation elements of UTF-8 text, one 64-bit element at a time, from
 // a root unit read through the NFD stream:
@@ -23,6 +25,10 @@
 // primaries of its value, as ICU4C's appendNumericCEs: leading zeros
 // dropped, the digits in segments of at most 254, each segment one element
 // up to seven digits, else a length byte and digit pairs.
+//
+// Follows ICU4C's collationiterator.cpp: the steps of contractions,
+// skipped marks and numeric runs. Changed: written again in C; ours are
+// the data structures and reading through the FCD and NFD streams.
 
 #ifndef MLOC_SRC_COLLATION_ITERATOR_H
 #define MLOC_SRC_COLLATION_ITERATOR_H

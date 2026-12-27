@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2013-2015, International Business Machines Corporation and others
 //
 // The fast Latin table, ICU4C's CollationFastLatin format version 2:
 // 16-bit words, built by the generator for each unit.
@@ -29,6 +31,10 @@
 // count fastLatinRootTable says that its table is the root's.
 //
 // A data layout: tools/check_data_format.py watches this header.
+//
+// Follows ICU4C's collationfastlatin.h: the table's format and constants.
+// Changed: written again in C; ours are its place in a unit and its
+// validator.
 
 #ifndef MLOC_COLLATION_FAST_LATIN_H
 #define MLOC_COLLATION_FAST_LATIN_H

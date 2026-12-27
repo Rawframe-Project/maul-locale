@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1996-2015, International Business Machines Corporation and others
 //
 // The general compare of two UTF-8 texts over a root unit: UCA's levels
 // one at a time, as ICU4C's CollationCompare orders them. At each level
@@ -16,6 +18,11 @@
 // its primary, for the quaternary level, and the primary ignorables after
 // it are passed over at every level. Nothing is buffered: a level that the
 // one before leaves equal reads both texts again.
+//
+// Follows ICU4C's collationcompare.cpp and rulebasedcollator.cpp: the
+// rules of each level and the identical prefix. Changed: written again in
+// C; ours are reading each level from the text again, with nothing
+// buffered.
 
 #ifndef MLOC_SRC_COLLATION_COMPARE_H
 #define MLOC_SRC_COLLATION_COMPARE_H

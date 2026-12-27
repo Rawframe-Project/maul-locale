@@ -1,5 +1,8 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2012-2015, International Business Machines Corporation and others
+// Copyright (c) 2013-2015, International Business Machines Corporation and others
 //
 // Script reordering, as ICU4C's CollationData::makeReorderRanges and
 // CollationSettings::setReordering build it over the root's script starts:
@@ -8,6 +11,10 @@
 // rest follow in the root's order, and Zzzz ("others") sends the codes
 // after it to the end. A primary's lead byte is mapped through a table; a
 // lead byte that two ranges share is mapped through the ranges.
+//
+// Follows ICU4C's collationdata.cpp and collationsettings.cpp: the steps
+// that place the scripts and make the table. Changed: written again in C;
+// ours are the check of an overflow and memory of a fixed size.
 
 #ifndef MLOC_SRC_COLLATION_REORDER_H
 #define MLOC_SRC_COLLATION_REORDER_H

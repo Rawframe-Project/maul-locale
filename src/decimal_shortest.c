@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND BSL-1.0
 // Copyright (c) 2026 Sirac Ozmen
+// Copyright 2018 Ulf Adams
 //
 // The shortest decimal that reads back as a double, by integer arithmetic
 // only, so every platform gives the same digits: Ulf Adams's Ryu ("Ryu:
@@ -8,6 +9,10 @@
 // powers of five, and digits are removed while both ends of the interval
 // still differ; of the shortest candidates the one nearest the double
 // wins, ties to even.
+//
+// Follows Ryu's d2s.c and common.h (LICENSES/BSL-1.0-ryu.txt): the steps
+// and the constants. Changed: written again without its tables of digits;
+// ours are the division into functions, the asserts and the decimal.
 
 #include "invariant.h"
 

@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // Units' grammatical genders (mlocGetUnitGender), as ICU4C 79's
 // LongNameHandler gives a formatted unit's: a unit CLDR names has its
@@ -7,6 +8,10 @@
 // derivations make of its parts (calculateGenderForUnit); a name built
 // from its parts takes theirs through processPatternTimes and
 // forArbitraryUnit.
+//
+// Follows ICU4C's number_longnames.cpp: the steps that build a unit's name
+// and gender from its parts. Changed: written again in C; ours are the
+// tables read and memory of a fixed size.
 
 #include "data_view.h"
 #include "invariant.h"

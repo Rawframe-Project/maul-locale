@@ -1,5 +1,8 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2011-2016, International Business Machines Corporation and others
+// Copyright (c) 2011-2015, International Business Machines Corporation and others
 //
 // The zone formatter (maul-locale/datetime.h): a zone at an instant
 // written by a style, falling back as ICU4C's TimeZoneFormat and
@@ -9,6 +12,10 @@
 // zone for the locale's region shows another offset), else the location,
 // else the offset; the location by the country or city; the city, else
 // Etc/Unknown's.
+//
+// Follows ICU4C's tzgnames.cpp and tzfmt.cpp: the steps by which a name
+// gives way to another. Changed: written again in C; ours are the data and
+// the writing.
 
 #include "zone_format.h"
 

@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2014-2015, International Business Machines Corporation and others
 //
 // The segmentation data file: each file of CLDR's common/segments but
 // root's, whose rules are Maul Unicode's, as a unit of its locale key. A
@@ -20,6 +22,9 @@
 // - A sentence segmentation's standard suppressions become the two tables
 //   ICU4C's FilteredBreakIterator builder makes of them
 //   (segment_tables.h).
+//
+// Follows ICU4C's filteredbrk.cpp: the steps that part the suppressions
+// into two tables. Changed: written again in C; the rest is ours.
 
 #include "segment_gen.h"
 

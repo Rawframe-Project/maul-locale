@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2019 and later: Unicode, Inc. and others
 //
 // LSRs for language matching (locale_lsr.h). ICU looks likely subtags
 // up in a trie of language, then script, then region, each falling back
@@ -8,6 +9,10 @@
 // region entry, the same answer under that answer's script; the lookups
 // below read those from the region entries, so the table stays the one
 // of UTS #35.
+//
+// Follows ICU4C's loclikelysubtags.cpp: the steps that maximize a locale
+// and compare likely subtags. Changed: written again in C; ours are the
+// lookups in the table of likely subtags.
 
 #include "locale_lsr.h"
 

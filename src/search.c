@@ -1,9 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2001-2015, International Business Machines Corporation and others
 //
 // Collation search: ICU4C 79's usearch_search over the processed elements
 // (search_elements.h), its match bounds on grapheme clusters
 // (search_boundary.h).
+//
+// Follows ICU4C's usearch.cpp: the steps of the search and of a match's
+// bounds. Changed: written again in C; ours are the calls, memory of a
+// fixed size and the refusals ICU lacks.
 
 #include "maul-locale/search.h"
 

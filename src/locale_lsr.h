@@ -1,9 +1,14 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2019 and later: Unicode, Inc. and others
 //
 // The maximized language, script and region language matching compares,
 // made as ICU's LikelySubtags.makeMaximizedLsr makes them, and the likely
 // script and region of a language for its ties.
+//
+// Follows ICU4C's loclikelysubtags.cpp: the steps that maximize a locale
+// and compare likely subtags. Changed: written again in C; ours are the
+// lookups in the table of likely subtags.
 
 #ifndef MLOC_LOCALE_LSR_H
 #define MLOC_LOCALE_LSR_H

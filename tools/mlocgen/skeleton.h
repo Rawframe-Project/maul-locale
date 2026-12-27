@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2007-2016, International Business Machines Corporation and others
 //
 // Date skeletons matched to patterns (UTS #35, "Matching Skeletons" and
 // "Missing Skeleton Fields"), as ICU's DateTimePatternGenerator does it: a
@@ -8,6 +10,10 @@
 // missing fields appended or a date and a time glued by the request's
 // month width. The generator uses it to compile each semantic skeleton's
 // pattern; patterns are UTF-8.
+//
+// Follows ICU4C's dtptngen.cpp: the table of field types and every step of
+// the matching. Changed: written again in C; ours are the data structures
+// and UTF-8 text.
 
 #ifndef MLOCGEN_SKELETON_H
 #define MLOCGEN_SKELETON_H

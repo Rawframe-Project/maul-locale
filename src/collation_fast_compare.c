@@ -1,8 +1,14 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2013-2015, International Business Machines Corporation and others
 //
 // The fast Latin compare (collation_fast_compare.h), ICU4C 79's
 // CollationFastLatin over UTF-8 with one reader for each side.
+//
+// Follows ICU4C's collationfastlatin.cpp: the steps of the compare and its
+// options. Changed: written again in C; ours are one reader for each side,
+// the bounds for reordered digits.
 
 #include "collation_fast_compare.h"
 
