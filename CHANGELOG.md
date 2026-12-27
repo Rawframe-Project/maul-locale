@@ -5,6 +5,40 @@ Added, Changed, Fixed, Removed and Security. The project uses
 [Semantic Versioning](https://semver.org/). Before 1.0.0, any release
 may change the API, the ABI and every data format.
 
+## [0.13.2](https://github.com/Rawframe-Project/maul-locale/compare/v0.13.1...v0.13.2) (2026-12-27)
+
+**License notices:** this release adds notices that earlier releases left
+out. If you ship the library or its data files, 0.13.1 and earlier
+included, pass on the texts in
+[`LICENSES/`](https://github.com/Rawframe-Project/maul-locale/tree/v0.13.2/LICENSES)
+with them; the data files (`*.mloc`) alone need only `NOTICES.txt`, which
+is attached to this release. No function, result or data file changes.
+
+### Added
+
+- `NOTICES.txt` beside the data files of each release: the Unicode License
+  v3 and the ICU License, under which the data in them comes
+  ([#577](https://github.com/Rawframe-Project/maul-locale/pull/577)).
+- Installing the library now also installs `LICENSE` and the texts of
+  `LICENSES/`, into `share/licenses/maul-locale/`
+  ([#576](https://github.com/Rawframe-Project/maul-locale/pull/576)).
+
+### Changed
+
+- The README opens with what the library writes: one moment and one price
+  in 24 languages, and day counts with their plural forms
+  ([#574](https://github.com/Rawframe-Project/maul-locale/pull/574)).
+
+### Fixed
+
+- Parts of the library follow other projects' code, and their notices were
+  missing: ICU4C, CLDR's tools, *Calendrical Calculations*, ICU4X's
+  calendar code, Ryu, Zemberek-NLP and TC39's Intl era and month code
+  proposal. Each such file now names its source, that source's copyright
+  and its license. The five license texts that were missing are in
+  `LICENSES/`, and the README says which part follows which project
+  ([#577](https://github.com/Rawframe-Project/maul-locale/pull/577)).
+
 ## [0.13.1](https://github.com/Rawframe-Project/maul-locale/compare/v0.13.0...v0.13.1) (2026-12-22)
 
 ### Changed
