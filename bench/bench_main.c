@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // Speed of the locale, decimal and plural parts on the compiled-in data,
 // in nanoseconds per call, the best of five runs: parsing, canonicalizing,
@@ -21,6 +22,9 @@
 // prints each time's ratio to the recorded one as well. With BENCH_SHOW
 // set in the environment it first prints the texts the formatters write;
 // BENCH_ONLY, a comma-separated list of case names, times those alone.
+//
+// The supported locales to match are a list of ICU's
+// localeMatcherTest.txt; the rest is ours.
 
 #ifdef _WIN32
 #define _CRT_SECURE_NO_WARNINGS

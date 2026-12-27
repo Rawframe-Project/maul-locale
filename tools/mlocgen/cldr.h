@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// Copyright (c) 2001-2026 Unicode, Inc. (CLDR's tools)
+// Copyright (c) 2005-2011, International Business Machines Corporation and others
 //
 // CLDR's inheritance, resolved as CLDR's own tools resolve it
 // (XMLSource.ResolvingSource.getPathLocation, which writes CLDR's JSON):
@@ -11,6 +13,8 @@
 // locale asked for. UTS #35 also names case and gender as lateral
 // fallbacks; CLDR's resolution does not apply them, and the parts that
 // read inflected forms apply them themselves.
+//
+// Follows CLDR's XMLSource.java, as cldr.c says.
 
 #ifndef MLOCGEN_CLDR_H
 #define MLOCGEN_CLDR_H

@@ -1,10 +1,14 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // Language matching on the compiled-in data: CLDR's distances and region
 // groups, the tie-breaks, demotion, the options, private use and pseudo
 // locales, the combined locale, and the refusals. conform_match runs ICU's
 // own cases in CI.
+//
+// Some cases of the combined locale are those of ICU's
+// localeMatcherTest.txt; the rest is ours.
 
 #include "test_harness.h"
 

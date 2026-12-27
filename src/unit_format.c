@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0
 // Copyright (c) 2026 Sirac Ozmen
+// © 2017 and later: Unicode, Inc. and others
 //
 // Unit formatting: a number formatter's core within the unit's pattern for
 // the number's plural category. The patterns are copied into the
@@ -8,6 +9,10 @@
 // copy each time the formatter is read. Percent and per mille, short or
 // narrow and not compact, take the locale's percent pattern instead, as
 // ICU's number_formatimpl.cpp does.
+//
+// Follows ICU4C's number_formatimpl.cpp: when a percent or per mille takes
+// the percent pattern (UnitStyle). Changed: written again in C; the rest
+// is ours.
 
 #include "bytes.h"
 #include "data_view.h"

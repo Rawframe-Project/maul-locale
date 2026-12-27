@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 2009-2015, Google, Inc.; International Business Machines Corporation and others
 //
 // ICU's data-driven test of its LocaleMatcher (localeMatcherTest.txt), run
 // on the compiled-in data as ICU4J's LocaleMatcherTest.dataDriven reads
@@ -13,6 +15,10 @@
 // the pinned file.
 //
 // usage: conform_match <localeMatcherTest.txt> <match-exceptions.txt>
+//
+// Follows ICU4J's LocaleMatcherTest.java: how a line of the file is read
+// and what of its answer is compared. Changed: written again in C; the
+// exceptions are ours.
 
 #include "maul-locale/locale.h"
 

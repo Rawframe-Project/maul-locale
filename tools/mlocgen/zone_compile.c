@@ -5,6 +5,11 @@
 // (zone_compile.h): each zone line walks its rules year by year, a line's
 // start takes the offset of the last rule before it, and transitions
 // whose local time does not move forward are merged.
+//
+// Follows zic.c of the time zone database's code, which is in the public
+// domain: outzone's walk of the rules, writezone's merge and rpytime's
+// day. Written again in C; the closing rules and the shift of negative
+// savings are ours.
 
 #include "zone_compile.h"
 

@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND BSD-3-Clause
 // Copyright (c) 2026 Sirac Ozmen
+// Copyright (C) Ecma International; the test262 authors
 //
 // The compiled zones: offsets at known times from zdump on zic's output,
 // the daylight periods of tzdb's rearguard form where the source has
@@ -7,6 +8,9 @@
 // closing rule to the end of Temporal's range, and every transition from
 // 1800 to 2100 seen as a change of offset. tools/check_zones.py compares
 // every zone with zdump in CI.
+//
+// Some of the identifiers whose primary one is checked are those of
+// test262's tests; the rest is ours.
 
 #include "data_format.h"
 #include "data_view.h"

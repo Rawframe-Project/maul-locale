@@ -1,11 +1,17 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1997-2016, International Business Machines Corporation and others
 //
 // A date's fields written by a compiled pattern (date_format.h): numbers
 // in the formatter's digits, or a field's own system; names from the
 // formatter's lists by context and width; months by code, so that a
 // Hebrew leap year's Adar I and Adar II and a Chinese leap month find
 // their names.
+//
+// Follows ICU4C's smpdtfmt.cpp: the thousands left out of a Hebrew year in
+// Hebrew letters, and the weekday as a number. Changed: written again in
+// C; the rest is ours.
 
 #include "date_write.h"
 

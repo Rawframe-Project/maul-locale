@@ -3,6 +3,10 @@
 //
 // The time zone database's source (tzdb.h), read field by field as zic's
 // infile, inrule, inzone and inlink do.
+//
+// Follows zic.c of the time zone database's code, which is in the public
+// domain: how each field is read. Written again in C, for the forms the
+// pinned release uses.
 
 #include "tzdb.h"
 

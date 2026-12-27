@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Unicode-3.0 AND ICU
 // Copyright (c) 2026 Sirac Ozmen
+// © 2016 and later: Unicode, Inc. and others
+// Copyright (c) 1997-2016, International Business Machines Corporation and others
 //
 // A time's fields written by a compiled pattern (time_write.h): hours on
 // the formatter's cycle, minutes, seconds and their fraction in its
@@ -7,6 +9,9 @@
 // day; b as noon at 12:00 exactly as shown; B by the locale's rules,
 // noon at its instant where the rules name it, never midnight (ICU
 // leaves it out), and a where the period is am or pm or has no name.
+//
+// Follows ICU4C's smpdtfmt.cpp: how the day periods b and B are chosen and
+// what each falls back to. Changed: written again in C; the rest is ours.
 
 #include "time_write.h"
 

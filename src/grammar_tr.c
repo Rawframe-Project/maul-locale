@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND Apache-2.0
 // Copyright (c) 2026 Sirac Ozmen
+// Copyright 2018 Ahmet A. Akın, Mehmet D. Akın (Zemberek-NLP)
 //
 // Turkish for the Turkic engine (grammar_turkic.h), as the TDK spelling
 // guide gives it: two-way and four-way vowel harmony, d to t after a
@@ -7,6 +8,9 @@
 // n a third person's possessive puts before a case, the apostrophe on
 // names, numbers and abbreviations, and a common noun's stem by the
 // lexicon of marks.
+//
+// Follows Zemberek-NLP: the rule by which a word's final stop softens
+// (TurkishStem). Changed: written again in C; the rest is ours.
 
 #include "grammar_lexicon.h"
 #include "grammar_turkic.h"

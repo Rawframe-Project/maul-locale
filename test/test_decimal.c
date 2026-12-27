@@ -1,9 +1,13 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND BSL-1.0
 // Copyright (c) 2026 Sirac Ozmen
+// Copyright 2018 Ulf Adams (Ryu)
 //
 // Decimal values: parsing with the digits shown, the bounds and refusals,
 // integers, writing back, equality, and the plural operands with
 // UTS #35's examples and wide integers.
+//
+// The regression values of TestRegressions are those of Ryu's tests, but
+// where it says otherwise; the rest is ours.
 
 #include "test_harness.h"
 #include "test_print.h"

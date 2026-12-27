@@ -1,11 +1,15 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND BSD-3-Clause
 // Copyright (c) 2026 Sirac Ozmen
+// Copyright (C) Ecma International; the test262 authors
 //
 // Durations with the unit names data file: the styles, each field's style
 // and display, the fractions, the sign, the digital separators, the parts,
 // the resolved options and the refusals. Every expected text is ECMA-402's
 // algorithm on ICU4C 79's data (sr-Cyrl-ME's aside, whose CLDR data is
 // Cyrillic where ICU's falls back to the Latin script).
+//
+// Some inputs are those of test262's intl402/DurationFormat tests; the
+// rest is ours.
 
 #include "duration_format.h"
 #include "test_harness.h"
