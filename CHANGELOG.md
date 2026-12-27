@@ -5,6 +5,13 @@ Added, Changed, Fixed, Removed and Security. The project uses
 [Semantic Versioning](https://semver.org/). Before 1.0.0, any release
 may change the API, the ABI and every data format.
 
+## [0.13.2](https://github.com/Rawframe-Project/maul-locale/compare/v0.13.1...v0.13.2) (2026-12-27)
+
+
+### Fixed
+
+* carry the notices of the code the library follows ([#577](https://github.com/Rawframe-Project/maul-locale/issues/577)) ([6c68a84](https://github.com/Rawframe-Project/maul-locale/commit/6c68a8487faa207247e5eceebdba63f0892c89a2)), refs [#575](https://github.com/Rawframe-Project/maul-locale/issues/575)
+
 ## [0.13.1](https://github.com/Rawframe-Project/maul-locale/compare/v0.13.0...v0.13.1) (2026-12-22)
 
 ### Changed
